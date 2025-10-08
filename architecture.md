@@ -214,17 +214,18 @@
 
 ##### 5. 报告模板表 (ReportTemplate)
 
-| 字段名       | 类型     | 约束                                | 描述                                        |
-| ------------ | -------- | ----------------------------------- | ------------------------------------------- |
-| id           | INTEGER  | PRIMARY KEY, AUTOINCREMENT          | 模板唯一标识                                |
-| hospitalId   | INTEGER  | FOREIGN KEY(Hospital.id)            | 关联的医院 ID                               |
-| templateName | TEXT     | NOT NULL                            | 模板名称                                    |
-| templateType | TEXT     | NOT NULL                            | 模板类型（form-表单模板，pdf-PDF 解析模板） |
-| reportType   | TEXT     | NOT NULL                            | 报告类型                                    |
-| description  | TEXT     | NULL                                | 模板描述                                    |
-| isActive     | BOOLEAN  | NOT NULL, DEFAULT 1                 | 激活状态，0 表示未激活，1 表示激活          |
-| createdAt    | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | 创建时间                                    |
-| updatedAt    | DATETIME | NULL                                | 更新时间                                    |
+| 字段名           | 类型     | 约束                                | 描述                                        |
+| ---------------- | -------- | ----------------------------------- | ------------------------------------------- |
+| id               | INTEGER  | PRIMARY KEY, AUTOINCREMENT          | 模板唯一标识                                |
+| hospitalId       | INTEGER  | FOREIGN KEY(Hospital.id)            | 关联的医院 ID                               |
+| templateName     | TEXT     | NOT NULL                            | 模板名称                                    |
+| templateType     | TEXT     | NOT NULL                            | 模板类型（form-表单模板，pdf-PDF 解析模板） |
+| reportType       | TEXT     | NOT NULL                            | 报告类型                                    |
+| description      | TEXT     | NULL                                | 模板描述                                    |
+| isActive         | BOOLEAN  | NOT NULL, DEFAULT 1                 | 激活状态，0 表示未激活，1 表示激活          |
+| commonTemplateId | INTEGER  | FOREIGN KEY(ReportTemplate.id)      | 关联的通用模板 ID，用于模板组合             |
+| createdAt        | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | 创建时间                                    |
+| updatedAt        | DATETIME | NULL                                | 更新时间                                    |
 
 ##### 6. 模板字段表 (TemplateField)
 
@@ -237,6 +238,7 @@
 | displayName          | TEXT    | NULL                           | 显示名称（用于界面展示）                     |
 | isRequired           | BOOLEAN | NOT NULL, DEFAULT 0            | 是否必填                                     |
 | displayOrder         | INTEGER | NULL                           | 显示顺序                                     |
+| sectionType          | TEXT    | NULL                           | 区域类型（header-头部，footer-尾部，NULL-主体） |
 | validationRule       | TEXT    | NULL                           | 验证规则（正则表达式或验证逻辑）             |
 | formOptions          | TEXT    | NULL                           | 表单选项（JSON 格式，包含选择框选项等）      |
 | extractionMethod     | TEXT    | NULL                           | 提取方法（坐标、正则表达式等，PDF 字段专用） |
@@ -274,12 +276,19 @@
 
 ##### 9. 检验项目标准映射表 (TestItemMapping)
 
-| 字段名       | 类型     | 约束                                | 描述                                         |
-| ------------ | -------- | ----------------------------------- | -------------------------------------------- |
-| id           | INTEGER  | PRIMARY KEY, AUTOINCREMENT          | 映射唯一标识                                 |
-| rawName      | TEXT     | NOT NULL, UNIQUE                    | 报告中的原始名称，系统首次遇到时需要用户确认 |
-| standardName | TEXT     | NOT NULL                            | 标准名称，用于统一识别和趋势分析             |
-| createdAt    | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | 创建时间                                     |
+| 字段名        | 类型     | 约束                                | 描述                                         |
+| ------------- | -------- | ----------------------------------- | -------------------------------------------- |
+| id            | INTEGER  | PRIMARY KEY, AUTOINCREMENT          | 映射唯一标识                                 |
+| rawName       | TEXT     | NOT NULL, UNIQUE                    | 报告中的原始名称，系统首次遇到时需要用户确认 |
+| standardName  | TEXT     | NOT NULL                            | 标准名称，用于统一识别和趋势分析             |
+| standardCode  | TEXT     | NULL                                | 标准检验项目编码                             |
+| category      | TEXT     | NULL                                | 检验项目分类                                 |
+| unit          | TEXT     | NULL                                | 检验项目单位                                 |
+| referenceRange| TEXT     | NULL                                | 参考范围                                     |
+| description   | TEXT     | NULL                                | 项目描述                                     |
+| isActive      | BOOLEAN  | NOT NULL, DEFAULT 1                 | 激活状态                                     |
+| createdAt     | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | 创建时间                                     |
+| updatedAt     | DATETIME | NULL                                | 更新时间                                     |
 
 ## 3. 系统交互流程
 
@@ -330,6 +339,9 @@ sequenceDiagram
     API->>PDF: 调用PDF解析服务
     PDF->>PDF: 解析PDF内容
     PDF-->>API: 返回解析结果
+    API->>API: 处理检验项目标准化映射
+    API->>DB: 查询或创建检验项目映射
+    DB-->>API: 返回映射结果
     API->>DB: 保存报告数据
     DB-->>API: 返回保存结果
     API-->>F: 返回处理结果
@@ -350,6 +362,8 @@ sequenceDiagram
     F->>API: 发送获取报告列表请求(/reports?patientId=123)
     API->>DB: 查询数据库
     DB-->>API: 返回报告数据
+    API->>API: 处理模板字段组合（合并通用模板字段）
+    API->>API: 处理检验项目标准化映射
     API-->>F: 返回报告列表
     F->>F: 渲染报告列表界面
     F->>B: 显示报告列表
