@@ -1,6 +1,7 @@
 import { UserRepository } from '../repositories/user.repository';
-import { RegisterUserDto, LoginUserDto, RegisterUserResponseDto, LoginUserResponseDto, UserInfoResponseDto } from '../models/dtos/user.dto';
+import { RegisterUserDto, LoginUserDto, RegisterUserResponseDto, LoginUserResponseDto, UserInfoResponseDto, LoginResponseWithTokenDto } from '../models/dtos/user.dto';
 import * as bcrypt from 'bcrypt';
+import { JwtUtil } from '../utils/jwt.utils';
 
 // 自定义错误类
 export class UserNotFoundError extends Error {
@@ -69,9 +70,9 @@ export class UserService {
   /**
    * 用户登录
    * @param loginData 登录数据
-   * @returns Promise<UserResponseDto>
+   * @returns Promise<LoginResponseWithTokenDto>
    */
-  public async login(loginData: LoginUserDto): Promise<LoginUserResponseDto> {
+  public async login(loginData: LoginUserDto): Promise<LoginResponseWithTokenDto> {
     // 查找用户
     const user = await this.userRepository.findByUsername(loginData.username);
     if (!user) {
@@ -84,10 +85,19 @@ export class UserService {
       throw new InvalidCredentialsError('密码错误');
     }
 
-    // 返回用户信息，不包含敏感数据和时间信息
+    // 生成 JWT token
+    const token = JwtUtil.generateToken({
+      userId: user.id,
+      username: user.username
+    });
+
+    // 返回用户信息和 token
     return {
-      id: user.id,
-      username: user.username,
+      token,
+      user: {
+        id: user.id,
+        username: user.username,
+      }
     };
   }
 

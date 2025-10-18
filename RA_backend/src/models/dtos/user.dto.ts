@@ -25,6 +25,12 @@ export interface LoginUserResponseDto {
   username: string;
 }
 
+// 用户登录响应DTO（包含token）
+export interface LoginResponseWithTokenDto {
+  token: string;
+  user: LoginUserResponseDto;
+}
+
 // 用户信息响应DTO
 export interface UserInfoResponseDto {
   id: number;

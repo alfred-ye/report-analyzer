@@ -105,7 +105,7 @@ export class UserController {
   };
 
   /**
-   * 获取用户信息
+   * 获取用户信息（需要认证）
    * @param ctx Koa上下文
    */
   public getUser = async (ctx: Context): Promise<void> => {
@@ -117,6 +117,16 @@ export class UserController {
         ctx.body = {
           code: 400,
           message: '无效的用户ID'
+        } as ApiResponse<null>;
+        return;
+      }
+
+      // 验证用户是否有权限访问该用户信息
+      if (ctx.user && ctx.user.userId !== userId) {
+        ctx.status = 403;
+        ctx.body = {
+          code: 403,
+          message: '无权访问其他用户的信息'
         } as ApiResponse<null>;
         return;
       }
