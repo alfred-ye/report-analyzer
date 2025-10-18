@@ -61,6 +61,64 @@ export class UserController {
   };
 
   /**
+   * 刷新访问 token
+   * @param ctx Koa上下文
+   */
+  public refreshToken = async (ctx: Context): Promise<void> => {
+    try {
+      // 从 Cookie 获取刷新 token
+      const refreshToken = ctx.cookies.get('refreshToken');
+      
+      if (!refreshToken) {
+        ctx.status = 401;
+        ctx.body = {
+          code: 401,
+          message: '缺少刷新 token'
+        } as ApiResponse<null>;
+        return;
+      }
+
+      const result = await this.userService.refreshAccessToken(refreshToken);
+      
+      ctx.status = 200;
+      ctx.body = {
+        code: 200,
+        data: result,
+        message: 'Token 刷新成功'
+      } as ApiResponse<typeof result>;
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('token')) {
+        ctx.status = 401;
+        ctx.body = {
+          code: 401,
+          message: error.message
+        } as ApiResponse<null>;
+      } else {
+        ctx.status = 500;
+        ctx.body = {
+          code: 500,
+          message: '服务器内部错误'
+        } as ApiResponse<null>;
+      }
+    }
+  };
+
+  /**
+   * 获取 CSRF Token
+   * @param ctx Koa上下文
+   */
+  public getCsrfToken = async (ctx: Context): Promise<void> => {
+    const csrfToken = (ctx as any).session?.csrfToken || '';
+    
+    ctx.status = 200;
+    ctx.body = {
+      code: 200,
+      data: { csrfToken },
+      message: 'CSRF token 获取成功'
+    } as ApiResponse<{ csrfToken: string }>;
+  };
+
+  /**
    * 用户登录
    * @param ctx Koa上下文
    */
@@ -78,15 +136,27 @@ export class UserController {
         return;
       }
 
-      const user = await this.userService.login(loginData);
+      const result = await this.userService.loginWithTokens(loginData);
       
-      // 这里应该生成JWT token，但为了简化，我们只返回用户信息
+      // 设置 HttpOnly Cookie 存储刷新 token
+      ctx.cookies.set('refreshToken', result.refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7天
+        path: '/api/auth'
+      });
+
+      // 返回访问 token 和用户信息
       ctx.status = 200;
       ctx.body = {
         code: 200,
-        data: user,
+        data: {
+          accessToken: result.accessToken,
+          user: result.user
+        },
         message: '登录成功'
-      } as ApiResponse<typeof user>;
+      } as ApiResponse<typeof result>;
     } catch (error) {
       if (error instanceof UserNotFoundError || error instanceof InvalidCredentialsError) {
         ctx.status = 401;

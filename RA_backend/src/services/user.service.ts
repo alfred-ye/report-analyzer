@@ -68,7 +68,7 @@ export class UserService {
   }
 
   /**
-   * 用户登录
+   * 用户登录（带Token）
    * @param loginData 登录数据
    * @returns Promise<LoginResponseWithTokenDto>
    */
@@ -102,6 +102,48 @@ export class UserService {
   }
 
   /**
+   * 用户登录（带Refresh Token）
+   * @param loginData 登录数据
+   * @returns Promise<{accessToken: string, refreshToken: string, user: LoginUserResponseDto}>
+   */
+  public async loginWithTokens(loginData: LoginUserDto): Promise<{
+    accessToken: string;
+    refreshToken: string;
+    user: LoginUserResponseDto;
+  }> {
+    // 查找用户
+    const user = await this.userRepository.findByUsername(loginData.username);
+    if (!user) {
+      throw new UserNotFoundError('用户不存在');
+    }
+
+    // 验证密码
+    const isPasswordValid = await bcrypt.compare(loginData.password, user.passwordHash);
+    if (!isPasswordValid) {
+      throw new InvalidCredentialsError('密码错误');
+    }
+
+    // 生成访问 token（15分钟）
+    const accessToken = JwtUtil.generateToken({
+      userId: user.id,
+      username: user.username
+    });
+
+    // 生成刷新 token（7天）
+    const refreshToken = JwtUtil.generateRefreshToken(user.id);
+
+    // 返回用户信息和 tokens
+    return {
+      accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
+        username: user.username,
+      }
+    };
+  }
+
+  /**
    * 根据ID获取用户
    * @param id 用户ID
    * @returns Promise<UserResponseDto>
@@ -118,5 +160,36 @@ export class UserService {
       username: user.username,
       createdAt: user.createdAt, // UTC时间，需要时在前端转换
     };
+  }
+
+  /**
+   * 刷新访问 token
+   * @param refreshToken 刷新 token
+   * @returns Promise<{accessToken: string}>
+   */
+  public async refreshAccessToken(refreshToken: string): Promise<{accessToken: string}> {
+    try {
+      // 验证刷新 token
+      const userId = JwtUtil.verifyRefreshToken(refreshToken);
+      
+      // 获取用户信息
+      const user = await this.userRepository.findById(userId);
+      if (!user) {
+        throw new Error('用户不存在');
+      }
+
+      // 生成新的访问 token（15分钟）
+      const accessToken = JwtUtil.generateToken({
+        userId: user.id,
+        username: user.username
+      });
+
+      return { accessToken };
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('过期')) {
+        throw new Error('刷新 token 已过期，请重新登录');
+      }
+      throw new Error('无效的刷新 token');
+    }
   }
 }

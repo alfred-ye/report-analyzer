@@ -14,9 +14,11 @@ const router = new Router({
   prefix: '/api/users'
 });
 
-// 定义路由（公开接口）
+// 公开接口
 router.post('/register', userController.register);
 router.post('/login', userController.login);
+router.post('/refresh-token', userController.refreshToken);
+router.get('/csrf-token', userController.getCsrfToken);
 
 // 定义路由（需要认证的接口）
 router.get('/:id', authMiddleware, userController.getUser);

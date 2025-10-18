@@ -25,14 +25,16 @@ export class JwtUtil {
   /**
    * 生成 JWT token
    * @param payload 负载数据
+   * @param expiresIn 过期时间，默认15分钟
    * @returns string token
    */
-  public static generateToken(payload: JwtPayload): string {
-    return jwt.sign(payload, this.config.secret, {
-      expiresIn: '24h',
+  public static generateToken(payload: JwtPayload, expiresIn: string = '15m'): string {
+    const options: SignOptions = {
+      expiresIn: expiresIn as any,
       issuer: 'ra_backend', // 签发者
       audience: 'ra_frontend' // 接收者
-    });
+    };
+    return jwt.sign(payload, this.config.secret, options);
   }
 
   /**
