@@ -58,12 +58,14 @@
 
 **输出**: 初始化的项目结构、安装必要依赖
 
+**状态**: ✅ 已完成
+
 **步骤**: 
-1. 初始化 Node.js + TypeScript 项目
-2. 安装 Koa.js、Sequelize、SQLite 驱动等核心依赖
-3. 配置 TypeScript、ESLint 等开发工具
-4. 创建基本的目录结构
-5. 配置数据库连接
+- [x] 初始化 Node.js + TypeScript 项目
+- [x] 安装 Koa.js、Sequelize、SQLite 驱动等核心依赖
+- [x] 配置 TypeScript、ESLint 等开发工具
+- [x] 创建基本的目录结构
+- [x] 配置数据库连接
 
 **约束**: 遵循 Node.js 最佳实践和 TypeScript 类型安全
 
@@ -77,13 +79,15 @@
 
 **输出**: Koa.js 应用、中间件、错误处理、认证系统
 
+**状态**: ✅ 已完成
+
 **步骤**: 
-1. 配置 Koa.js 应用（中间件、路由）
-2. 实现 JWT 认证系统
-3. 开发错误处理中间件
-4. 配置日志系统
-5. 集成 API 文档工具
-6. 实现全局异常捕获机制
+- [x] 配置 Koa.js 应用（中间件、路由）
+- [x] 实现 JWT 认证系统（双 Token 机制）
+- [x] 开发错误处理中间件
+- [x] 配置日志系统
+- [x] 实现 CSRF 防护机制
+- [x] 实现全局异常捕获机制
 
 **约束**: 遵循 RESTful API 设计规范；确保认证安全
 
@@ -99,12 +103,16 @@
 
 **输出**: 用户认证 API、用户管理服务
 
+**状态**: ✅ 已完成
+
 **功能点**: 
-- **BE-010-01**: 用户注册（包含密码加盐哈希存储）
-- **BE-010-02**: 用户登录（返回 JWT Token）
-- **BE-010-03**: 密码复杂度验证（至少包含小写英文、大写英文、数字、特殊字符中的三种）
-- **BE-010-04**: 会话管理（JWT Token 验证）
-- **BE-010-05**: 用户信息管理
+- [x] **BE-010-01**: 用户注册（包含密码加盐哈希存储）
+- [x] **BE-010-02**: 用户登录（返回 JWT Token）
+- [x] **BE-010-03**: 密码复杂度验证（至少包含小写英文、大写英文、数字、特殊字符中的三种）
+- [x] **BE-010-04**: 会话管理（JWT Token 验证）
+- [x] **BE-010-05**: 用户信息管理
+- [x] **BE-010-06**: JWT 双 Token 机制（Access Token + Refresh Token）
+- [x] **BE-010-07**: CSRF Token 防护机制
 
 **数据模型**: 
 ```typescript
@@ -142,10 +150,19 @@ export class User extends Model<User> {
   - 输出: { userId, message }
 - POST /api/auth/login: 用户登录
   - 输入: { username, password }
-  - 输出: { token, userInfo }
+  - 输出: { accessToken, refreshToken, userInfo }
+- POST /api/auth/refresh: 刷新 Access Token
+  - 输入: { refreshToken }
+  - 输出: { accessToken, refreshToken }
 - POST /api/auth/logout: 用户登出
   - 输入: 无
   - 输出: { message }
+- GET /api/users/csrf-token: 获取 CSRF Token
+  - 输入: 无
+  - 输出: { csrfToken }
+- GET /api/users/profile: 获取当前用户信息
+  - 输入: 无（需 JWT Token）
+  - 输出: { userInfo }
 - GET /api/users/:id: 获取用户信息
   - 输入: 用户 ID
   - 输出: 用户信息
@@ -153,6 +170,8 @@ export class User extends Model<User> {
 **中间件**: 
 - authMiddleware: JWT Token 验证
 - passwordComplexityValidator: 密码复杂度验证
+- csrfMiddleware: CSRF Token 验证
+- errorHandler: 全局错误处理
 
 ### 5.2 患者管理模块
 
