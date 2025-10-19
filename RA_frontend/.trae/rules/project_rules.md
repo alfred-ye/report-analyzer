@@ -152,11 +152,11 @@
 #### Git Commit
 
 - 遵循 **Conventional Commits** 标准：
-  bash 
-  feat: 新功能描述 
-  fix: 修复问题描述 
-  chore: 构建流程/依赖更新 
-  docs: 文档修改 
+  bash
+  feat: 新功能描述
+  fix: 修复问题描述
+  chore: 构建流程/依赖更新
+  docs: 文档修改
   style: 代码格式调整
 
 - 使用 **Commitizen** 工具标准化提交信息
