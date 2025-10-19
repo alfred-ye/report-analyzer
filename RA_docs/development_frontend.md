@@ -1,8 +1,8 @@
 # 前端开发流程文档
 
-> 文档版本号：v0.0.1
+> 文档版本号：v0.0.2
 > 
-> 更新日期：2025-10-08
+> 更新日期：2025-11-19
 
 ## 1. 项目概述
 
@@ -22,29 +22,37 @@
 ## 3. 目录结构
 
 ```text
-├── src/
-│   ├── assets/            # 静态资源
-│   ├── components/        # 公共组件
-│   ├── layouts/           # 布局组件
-│   ├── modules/           # 业务模块
-│   │   ├── user-management/   # 用户管理
-│   │   ├── patient-management/ # 患者管理
-│   │   ├── report-management/ # 报告管理
-│   │   ├── template-management/ # 模板管理
-│   │   ├── test-item-standardization/ # 检验项目标准化
-│   │   └── trend-analysis/    # 趋势分析
-│   ├── router/            # 路由配置
-│   ├── services/          # API 服务
-│   ├── stores/            # Pinia 状态管理
-│   ├── utils/             # 工具函数
-│   ├── App.vue            # 根组件
-│   └── main.ts            # 入口文件
-├── public/
-│   └── index.html         # HTML 模板
-├── vite.config.ts         # Vite 配置
-├── tsconfig.json          # TypeScript 配置
-└── package.json           # 项目依赖
+src/
+├── api/                  # API 接口定义
+│   ├── index.ts          # API 入口文件
+│   └── userService.ts    # 用户相关 API
+├── assets/               # 静态资源文件
+├── components/           # 公共组件
+├── layouts/              # 页面布局组件
+│   └── BasicLayout.vue   # 基础布局
+├── router/               # 路由配置
+│   └── index.ts          # 路由入口文件
+├── store/                # 状态管理
+│   ├── index.ts          # Store 入口文件
+│   └── userStore.ts      # 用户状态管理
+├── views/                # 页面视图
+│   ├── auth/             # 认证相关页面
+│   │   ├── LoginView.vue     # 登录页面
+│   │   └── RegisterView.vue  # 注册页面
+│   ├── DashboardView.vue     # 仪表盘页面
+│   ├── PatientManagement.vue # 患者管理页面
+│   ├── ReportManagement.vue  # 报告管理页面
+│   └── UserManagement.vue    # 用户管理页面
+├── App.vue               # 根组件
+├── main.ts               # 应用入口文件
+├── menu.d.ts             # 菜单类型定义
+└── style.css             # 全局样式文件
 ```
+
+其他重要文件：
+- `index.html`: HTML 模板文件
+- `vite.config.ts`: Vite 配置文件
+- `.env.*`: 环境配置文件
 
 ## 4. 开发流程
 
@@ -54,36 +62,78 @@
 
 **需求**: 搭建前端开发环境
 
-**输入**: 需求文档、架构文档
+**输入**: 技术栈规范
 
-**输出**: 初始化的项目结构、安装必要依赖
+**输出**: 可运行的开发环境
 
 **步骤**: 
-1. 使用 Vite 创建 Vue 3 + TypeScript 项目
-2. 安装 Ant Design Vue、Pinia、Axios、Chart.js 等依赖
-3. 配置 TypeScript、ESLint 等开发工具
-4. 创建基本的目录结构
+1. 安装 Node.js (版本 >= 16.0.0)
+2. 全局安装 npm (版本 >= 8.0.0)
+3. 克隆项目代码
+4. 安装项目依赖: `npm install`
+5. 启动开发服务器: `npm run dev`
+6. 访问 http://localhost:5173 验证环境
 
-**约束**: 遵循 Vue 3 Composition API 最佳实践
+**约束**: 确保所有团队成员使用相同的 Node.js 和 npm 版本
 
 ### 4.2 基础架构开发
 
 **任务ID**: FE-002
 
-**需求**: 开发前端基础架构
+**需求**: 实现前端基础架构
 
-**输入**: 架构文档
+**输入**: 技术栈规范
 
-**输出**: 基础布局、路由配置、状态管理、API 服务封装
+**输出**: 基础架构代码
 
 **步骤**: 
-1. 配置 Vue Router 路由系统
-2. 开发基础布局组件（顶部栏、左侧菜单、内容区）
-3. 创建 Pinia stores 进行状态管理
-4. 封装 Axios 进行 API 调用
-5. 实现登录状态管理
+1. 使用 Vite 创建 Vue 3 + TypeScript 项目
+2. 配置 Vue Router 实现路由管理
+3. 配置 Pinia 实现状态管理
+4. 配置 Axios 实现 API 调用
+5. 配置 Ant Design Vue 实现 UI 组件库
+6. 配置 ESLint 和 Prettier 实现代码规范
+7. 配置 Jest 和 Vue Test Utils 实现单元测试
 
-**约束**: 遵循三区域布局设计；路由配置符合业务需求
+**约束**: 遵循技术栈规范，确保各组件版本兼容
+
+### 4.3 用户认证功能实现
+
+**任务ID**: FE-020
+
+**需求**: 实现用户注册、登录、权限管理功能
+
+**输入**: requirements.md 中的 2.2 节
+
+**输出**: 完整的用户认证功能
+
+**状态**: ✅ 已完成
+
+**步骤**: 
+- [x] 创建用户相关的 API 接口定义 (src/api/userService.ts)
+   - [x] 实现登录、注册、获取用户信息、退出登录等接口
+- [x] 创建用户状态管理 (src/store/userStore.ts)
+   - [x] 使用 Pinia 管理用户认证状态
+   - [x] 实现登录、注册、退出登录等操作
+- [x] 开发登录页面 (src/views/auth/LoginView.vue)
+   - [x] 实现登录表单和验证逻辑
+   - [x] 添加记住密码和自动登录功能
+- [x] 开发注册页面 (src/views/auth/RegisterView.vue)
+   - [x] 实现注册表单和验证逻辑
+   - [x] 添加密码复杂度验证
+- [x] 实现基础布局 (src/layouts/BasicLayout.vue)
+   - [x] 在顶部导航栏显示用户名
+   - [x] 添加退出登录功能
+- [x] 配置路由守卫
+   - [x] 实现未登录用户访问受限页面时重定向到登录页面
+   - [x] 实现已登录用户访问登录页面时重定向到主页
+
+**验证**: 
+- [x] 用户可以成功注册账号
+- [x] 用户可以使用注册的账号登录系统
+- [x] 登录后页面顶部显示用户名
+- [x] 用户可以退出登录
+- [x] 未登录用户无法访问受保护的页面
 
 ## 5. 功能模块开发
 
@@ -91,20 +141,25 @@
 
 **任务ID**: FE-010
 
-**需求**: 实现用户注册、登录功能
+**需求**: 实现用户注册、登录、权限管理功能
 
 **输入**: requirements.md 中的 2.1 节和 2.7 节
 
 **输出**: 登录页面、注册页面、认证状态管理
 
+**状态**: ✅ 已完成
+
 **功能点**: 
-- **FE-010-01**: 用户注册表单（包含用户名、密码、确认密码、首个患者信息绑定）
-- **FE-010-02**: 用户登录表单（包含用户名、密码、记住密码、自动登录选项）
-- **FE-010-03**: 密码复杂度验证（至少包含小写英文、大写英文、数字、特殊字符中的三种）
-- **FE-010-04**: 登录状态持久化存储
-- **FE-010-05**: 自动登录功能实现（依赖记住密码选项）
-- **FE-010-06**: 密码过期处理（24小时有效期）
-- **FE-010-07**: 登录状态安全管理（Token存储、加密等）
+- [x] **FE-010-01**: 用户注册表单（包含用户名、密码、确认密码、首个患者信息绑定）
+- [x] **FE-010-02**: 用户登录表单（包含用户名、密码、记住密码、自动登录选项）
+- [x] **FE-010-03**: 密码复杂度验证（至少包含小写英文、大写英文、数字、特殊字符中的三种）
+- [x] **FE-010-04**: 登录状态持久化存储
+- [x] **FE-010-05**: 自动登录功能实现（依赖记住密码选项）
+- [x] **FE-010-06**: 密码过期处理（24小时有效期）
+- [x] **FE-010-07**: 登录状态安全管理（Token存储、加密等）
+- [x] **FE-010-08**: 权限控制（基于角色）
+- [x] **FE-010-09**: 记住密码功能
+- [x] **FE-010-10**: 自动登录功能
 
 **数据结构**: 
 ```typescript
@@ -145,14 +200,33 @@ export interface UserInfo {
   id: number;
   username: string;
   lastLoginTime: string;
+  role: 'admin' | 'user';
+}
+
+// 登录响应
+export interface LoginResponseData {
+  accessToken: string;
+  user: {
+    id: number;
+    username: string;
+  };
 }
 ```
 
+**状态管理字段**:
+```typescript
+// Pinia 状态管理中的用户状态字段
+const user = ref<User | null>(null);
+const token = ref<string | null>(localStorage.getItem('token'));
+const isuserenticated = ref<boolean>(!!token.value);
+```
+
 **API 接口**: 
-- POST /api/auth/login: 用户登录
-- POST /api/auth/register: 用户注册
-- POST /api/auth/logout: 用户登出
-- GET /api/auth/validate: 验证登录状态
+- [x] POST /api/user/login: 用户登录
+- [x] POST /api/user/register: 用户注册
+- [x] POST /api/user/logout: 用户登出
+- [x] GET /api/user/validate: 验证登录状态
+- [x] GET /api/user/me: 获取当前用户信息
 
 **自动登录实现**: 
 1. 用户首次进入系统时，检查 localStorage 中是否存在有效的登录凭据和自动登录标记
@@ -178,12 +252,38 @@ export interface UserInfo {
 3. 处理多设备登录冲突，新设备登录时提示用户并可选下线其他设备
 4. 退出登录时彻底清除所有本地存储的认证信息
 
+**实现细节**:
+1. **用户认证状态管理**: 使用 Pinia 管理用户认证状态，包括用户信息、访问令牌和认证状态
+2. **令牌存储**: 使用 localStorage 存储访问令牌，实现登录状态保持
+3. **登录流程**: 
+   - 用户提交登录表单
+   - 调用登录 API 接口
+   - 成功后存储访问令牌到 localStorage
+   - 更新 Pinia 状态管理中的用户信息和认证状态
+4. **退出登录流程**:
+   - 调用后端退出登录 API 接口
+   - 清除 localStorage 中的访问令牌
+   - 重置 Pinia 状态管理中的用户信息和认证状态
+5. **注册流程**:
+   - 用户填写注册表单（包括用户名、密码、确认密码和首个患者信息）
+   - 密码复杂度验证（至少包含小写英文、大写英文、数字、特殊字符中的三种）
+   - 调用注册 API 接口
+   - 成功后跳转到登录页面
+6. **记住密码功能**: 使用 localStorage 存储用户名
+7. **自动登录功能**: 检查 localStorage 中的自动登录标识
+
+**状态管理字段说明**:
+- `user`: 存储当前登录用户的信息，类型为 User 或 null
+- `token`: 存储 JWT 访问令牌，从 localStorage 初始化
+- `isAuthenticated`: 布尔值，表示用户是否已认证，根据 token 是否存在初始化
+
 **UI/交互**: 
 - 登录页面：表单验证、错误提示、加载状态、记住密码和自动登录选项
 - 注册页面：表单验证、密码强度提示、患者信息绑定表单
 - 自动登录：静默执行，显示加载提示，失败时引导用户重新登录
 - 密码过期：明确提示用户登录状态已失效，引导用户重新输入密码
 - 安全提示：在适当位置显示安全建议，增强用户安全意识
+- 用户信息展示：在页面顶部导航栏显示用户名
 
 ### 5.2 患者管理模块
 
