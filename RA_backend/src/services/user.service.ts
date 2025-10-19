@@ -192,4 +192,15 @@ export class UserService {
       throw new Error('无效的刷新 token');
     }
   }
+
+  /**
+   * 用户登出
+   * @returns Promise<void>
+   */
+  public async logout(): Promise<void> {
+    // 登出逻辑主要在控制器中处理，这里可以添加额外的清理逻辑
+    // 例如：记录登出日志、清除缓存等
+    // 目前我们只需要清除客户端的 token 即可
+    return Promise.resolve();
+  }
 }

@@ -1,12 +1,13 @@
 import Koa from 'koa';
 import cors from '@koa/cors';
 import bodyParser from 'koa-bodyparser';
-import logger from 'koa-logger';
 import session from 'koa-session';
 import { sequelize } from './config/database.config';
 import userRouter from './routes/user.routes';
+import patientRouter from './routes/patient.routes';
 import { errorHandler } from './middleware/error-handler.middleware';
 import { csrfTokenMiddleware, csrfValidationMiddleware } from './middleware/csrf.middleware';
+import { requestLogger } from './middleware/request-logger.middleware';
 
 const app = new Koa();
 
@@ -22,7 +23,7 @@ const sessionConfig = {
 };
 
 // 中间件
-app.use(logger());
+app.use(requestLogger);
 app.use(cors({
   credentials: true, // 允许携带 Cookie
   origin: process.env.NODE_ENV === 'production' 
@@ -32,12 +33,27 @@ app.use(cors({
 app.use(bodyParser());
 app.use(session(sessionConfig, app));
 app.use(csrfTokenMiddleware); // CSRF Token 生成
-app.use(csrfValidationMiddleware); // CSRF 验证
+// 注意：移除了全局的 csrfValidationMiddleware，改为在需要的路由上单独应用
 app.use(errorHandler);
+
+// 添加测试路由
+app.use(async (ctx, next) => {
+  if (ctx.path === '/test-endpoint') {
+    ctx.status = 200;
+    ctx.body = { 
+      message: 'Test endpoint working',
+      timestamp: new Date().toISOString()
+    };
+  } else {
+    await next();
+  }
+});
 
 // 路由
 app.use(userRouter.routes());
 app.use(userRouter.allowedMethods());
+app.use(patientRouter.routes());
+app.use(patientRouter.allowedMethods());
 
 // 数据库连接测试
 sequelize

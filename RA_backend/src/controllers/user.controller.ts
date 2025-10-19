@@ -144,7 +144,7 @@ export class UserController {
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict',
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7天
-        path: '/api/auth'
+        path: '/api/user'
       });
 
       // 返回访问 token 和用户信息
@@ -171,6 +171,35 @@ export class UserController {
           message: '服务器内部错误'
         } as ApiResponse<null>;
       }
+    }
+  };
+
+  /**
+   * 用户登出
+   * @param ctx Koa上下文
+   */
+  public logout = async (ctx: Context): Promise<void> => {
+    try {
+      // 清除 refreshToken Cookie
+      ctx.cookies.set('refreshToken', '', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 0, // 立即过期
+        path: '/api/user'
+      });
+
+      ctx.status = 200;
+      ctx.body = {
+        code: 200,
+        message: '登出成功'
+      } as ApiResponse<null>;
+    } catch (error) {
+      ctx.status = 500;
+      ctx.body = {
+        code: 500,
+        message: '服务器内部错误'
+      } as ApiResponse<null>;
     }
   };
 
