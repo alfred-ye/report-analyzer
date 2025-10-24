@@ -16,10 +16,6 @@ export const menuConfig = [
         key: '/dashboard',
         title: '仪表板'
       },
-      {
-        key: '/users',
-        title: '用户管理'
-      }
     ]
   },
   {

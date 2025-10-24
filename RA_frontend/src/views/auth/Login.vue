@@ -54,24 +54,24 @@ const loading = ref(false);
 
 // 登录表单数据
 const loginForm = reactive({
-      username: '',
-      password: '',
-    });
+  username: '',
+  password: '',
+});
 
 // 页面加载时初始化数据
-    onMounted(() => {
-      // 初始化逻辑（如需要）
-    });
+onMounted(() => {
+  // 初始化逻辑（如需要）
+});
 
 // 处理登录
 const loginRules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
-    { 
-      min: getPasswordConfig().minLength, 
-      message: `密码长度至少${getPasswordConfig().minLength}位`, 
-      trigger: 'blur' 
+    {
+      min: getPasswordConfig().minLength,
+      message: `密码长度至少${getPasswordConfig().minLength}位`,
+      trigger: 'blur',
     },
   ],
 };
@@ -85,8 +85,6 @@ const handleLogin = async () => {
       username: loginForm.username,
       password: loginForm.password,
     });
-
-    
 
     message.success('登录成功');
     router.push('/');

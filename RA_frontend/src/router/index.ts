@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import type { RouteRecordRaw } from 'vue-router';
-import LoginView from '../views/auth/LoginView.vue';
-import RegisterView from '../views/auth/RegisterView.vue';
+import Login from '../views/auth/Login.vue';
+import Register from '../views/auth/Register.vue';
 import BasicLayout from '../layouts/BasicLayout.vue';
 import { useUserStore } from '@/stores';
 
@@ -10,13 +10,13 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/login',
     name: 'Login',
-    component: LoginView,
+    component: Login,
     meta: { title: '登录' },
   },
   {
     path: '/register',
     name: 'Register',
-    component: RegisterView,
+    component: Register,
     meta: { title: '注册' },
   },
   {
@@ -27,25 +27,19 @@ export const constantRoutes: RouteRecordRaw[] = [
       {
         path: '/dashboard',
         name: 'Dashboard',
-        component: () => import('../views/DashboardView.vue'),
+        component: () => import('../views/Dashboard.vue'),
         meta: { title: '仪表板' },
-      },
-      {
-        path: '/users',
-        name: 'UserManagement',
-        component: () => import('../views/UserManagement.vue'),
-        meta: { title: '用户管理' },
       },
       {
         path: '/patients',
         name: 'PatientManagement',
-        component: () => import('../views/PatientManagement.vue'),
+        component: () => import('../views/patient-management/index.vue'),
         meta: { title: '患者管理' },
       },
       {
         path: '/reports',
         name: 'ReportManagement',
-        component: () => import('../views/ReportManagement.vue'),
+        component: () => import('../views/report-management/index.vue'),
         meta: { title: '报告管理' },
       },
     ],
@@ -63,7 +57,7 @@ const router = createRouter({
 router.beforeEach((to, _from, next) => {
   // 获取用户store
   const userStore = useUserStore();
-  
+
   // 如果访问的是需要认证的页面且没有token，则重定向到登录页
   if (to.path !== '/login' && to.path !== '/register' && !userStore.token) {
     next('/login');

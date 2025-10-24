@@ -145,7 +145,9 @@ const validatePasswordComplexity = (_: unknown, value: string) => {
     if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value)) complexityCount++; // 特殊字符
 
     if (complexityCount < config.complexityTypes) {
-      return Promise.reject(`密码必须包含小写英文、大写英文、数字、特殊字符中的至少${config.complexityTypes}种`);
+      return Promise.reject(
+        `密码必须包含小写英文、大写英文、数字、特殊字符中的至少${config.complexityTypes}种`,
+      );
     }
   }
 
