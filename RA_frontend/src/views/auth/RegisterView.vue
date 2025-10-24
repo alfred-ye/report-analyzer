@@ -105,6 +105,7 @@ import {
   FileTextOutlined,
 } from '@ant-design/icons-vue';
 import { register, type RegisterRequest } from '@/apis';
+import { getPasswordConfig } from '@/config';
 
 const router = useRouter();
 const registerFormRef = ref();
@@ -126,20 +127,26 @@ const validatePasswordComplexity = (_: unknown, value: string) => {
     return Promise.reject('请输入密码');
   }
 
+  // 获取当前环境的密码配置
+  const config = getPasswordConfig();
+
   // 检查密码长度
-  if (value.length < 8) {
-    return Promise.reject('密码长度至少8位');
+  if (value.length < config.minLength) {
+    return Promise.reject(`密码长度至少${config.minLength}位`);
   }
 
-  // 检查密码复杂度（至少包含小写英文、大写英文、数字、特殊字符中的三种）
-  let complexityCount = 0;
-  if (/[a-z]/.test(value)) complexityCount++; // 小写英文
-  if (/[A-Z]/.test(value)) complexityCount++; // 大写英文
-  if (/\d/.test(value)) complexityCount++; // 数字
-  if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value)) complexityCount++; // 特殊字符
+  // 如果需要复杂度检查，则验证复杂度
+  if (config.requireComplexity) {
+    // 检查密码复杂度（至少包含小写英文、大写英文、数字、特殊字符中的指定种类）
+    let complexityCount = 0;
+    if (/[a-z]/.test(value)) complexityCount++; // 小写英文
+    if (/[A-Z]/.test(value)) complexityCount++; // 大写英文
+    if (/\d/.test(value)) complexityCount++; // 数字
+    if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value)) complexityCount++; // 特殊字符
 
-  if (complexityCount < 3) {
-    return Promise.reject('密码必须包含小写英文、大写英文、数字、特殊字符中的至少三种');
+    if (complexityCount < config.complexityTypes) {
+      return Promise.reject(`密码必须包含小写英文、大写英文、数字、特殊字符中的至少${config.complexityTypes}种`);
+    }
   }
 
   return Promise.resolve();
@@ -230,5 +237,12 @@ const handleRegister = async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.password-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #999;
+  line-height: 1.5;
 }
 </style>

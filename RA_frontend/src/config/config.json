@@ -1,0 +1,10 @@
+{
+  "security": {
+    "password": {
+      "minLength": 8,
+      "requireComplexity": true,
+      "complexityTypes": 3,
+      "description": "密码长度至少8位，且必须包含小写英文、大写英文、数字、特殊字符中的至少三种"
+    }
+  }
+}

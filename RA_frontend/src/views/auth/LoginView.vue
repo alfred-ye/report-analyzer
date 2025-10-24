@@ -23,11 +23,6 @@
           </a-input-password>
         </a-form-item>
 
-        <a-form-item class="login-options">
-          <a-checkbox v-model:checked="loginForm.rememberPassword"> 记住密码 </a-checkbox>
-          <a-checkbox v-model:checked="loginForm.autoLogin"> 自动登录 </a-checkbox>
-        </a-form-item>
-
         <a-form-item>
           <a-button type="primary" html-type="submit" size="large" block :loading="loading">
             登录
@@ -50,6 +45,7 @@ import { useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
 import { UserOutlined, LockOutlined } from '@ant-design/icons-vue';
 import { useUserStore } from '@/stores';
+import { getPasswordConfig } from '@/config';
 
 const router = useRouter();
 const userStore = useUserStore();
@@ -58,36 +54,25 @@ const loading = ref(false);
 
 // 登录表单数据
 const loginForm = reactive({
-  username: '',
-  password: '',
-  rememberPassword: false,
-  autoLogin: false,
-});
+      username: '',
+      password: '',
+    });
 
 // 页面加载时初始化数据
-onMounted(() => {
-  // 从localStorage中恢复记住的用户名
-  const rememberedUsername = localStorage.getItem('rememberedUsername');
-  if (rememberedUsername) {
-    loginForm.username = rememberedUsername;
-    loginForm.rememberPassword = true;
-  }
-
-  // 检查是否需要自动登录
-  const shouldAutoLogin = localStorage.getItem('autoLogin');
-  if (shouldAutoLogin === 'true' && rememberedUsername) {
-    loginForm.autoLogin = true;
-    // 这里可以实现自动登录逻辑，比如直接调用handleLogin()
-    // 但需要确保有保存的密码或其他认证信息
-  }
-});
+    onMounted(() => {
+      // 初始化逻辑（如需要）
+    });
 
 // 处理登录
 const loginRules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码长度至少6位', trigger: 'blur' },
+    { 
+      min: getPasswordConfig().minLength, 
+      message: `密码长度至少${getPasswordConfig().minLength}位`, 
+      trigger: 'blur' 
+    },
   ],
 };
 
@@ -101,18 +86,7 @@ const handleLogin = async () => {
       password: loginForm.password,
     });
 
-    // 前端功能：记住密码和自动登录
-    if (loginForm.rememberPassword) {
-      // 实现记住密码逻辑
-      localStorage.setItem('rememberedUsername', loginForm.username);
-    } else {
-      localStorage.removeItem('rememberedUsername');
-    }
-
-    if (loginForm.autoLogin) {
-      // 实现自动登录逻辑
-      localStorage.setItem('autoLogin', 'true');
-    }
+    
 
     message.success('登录成功');
     router.push('/');
@@ -155,10 +129,5 @@ const handleLogin = async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-}
-
-.login-options {
-  display: flex;
-  justify-content: space-between;
 }
 </style>

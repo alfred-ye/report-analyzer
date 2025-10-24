@@ -1,63 +1,58 @@
 <template>
   <a-layout class="layout-container">
-    <a-layout-header class="layout-header">
-      <div class="header-content">
-        <div class="logo">
-          <h2>报告分析系统</h2>
-        </div>
-        <div class="user-actions">
-          <a-dropdown>
-            <a class="ant-dropdown-link" @click.prevent>
-              <UserOutlined />
-              {{ username }}
-              <DownOutlined />
-            </a>
-            <template #overlay>
-              <a-menu>
-                <a-menu-item>
-                  <a @click="handleLogout">退出登录</a>
-                </a-menu-item>
-              </a-menu>
-            </template>
-          </a-dropdown>
-        </div>
+    <a-layout-sider width="180" style="background: #fff">
+      <div class="logo">
+        <h2>报告分析系统</h2>
       </div>
-    </a-layout-header>
-
+      <a-menu v-model:selectedKeys="selectedKeys" mode="inline">
+        <template v-for="menu in menuConfig" :key="menu.key">
+          <a-sub-menu>
+            <template #title>
+              <span>
+                <component v-if="menu.icon" :is="menu.icon" />
+                {{ menu.title }}
+              </span>
+            </template>
+            <template v-for="item in menu.children" :key="item.key">
+              <a-menu-item @click="handleMenuClick(item.key)">
+                <span>{{ item.title }}</span>
+              </a-menu-item>
+            </template>
+          </a-sub-menu>
+        </template>
+      </a-menu>
+    </a-layout-sider>
     <a-layout>
-      <a-layout-sider width="200" style="background: #fff">
-        <a-menu
-          v-model:selectedKeys="selectedKeys"
-          mode="inline"
-        >
-          <template v-for="menu in menuConfig" :key="menu.key">
-            <a-sub-menu>
-              <template #title>
-                <span>
-                  <component v-if="menu.icon" :is="menu.icon" />
-                  {{ menu.title }}
-                </span>
+      <a-layout-header class="layout-header">
+        <div class="header-content">
+          <div class=""></div>
+          <div class="user-actions">
+            <a-dropdown>
+              <a class="ant-dropdown-link" @click.prevent>
+                <UserOutlined />
+                {{ username }}
+                <DownOutlined />
+              </a>
+              <template #overlay>
+                <a-menu>
+                  <a-menu-item>
+                    <a @click="handleLogout">退出登录</a>
+                  </a-menu-item>
+                </a-menu>
               </template>
-              <template v-for="item in menu.children" :key="item.key">
-                <a-menu-item @click="handleMenuClick(item.key)">
-                  <span >{{ item.title }}</span>
-                </a-menu-item>
-              </template>
-            </a-sub-menu>
-          </template>
-        </a-menu>
-      </a-layout-sider>
-
+            </a-dropdown>
+          </div>
+        </div>
+      </a-layout-header>
       <a-layout-content class="layout-content">
         <router-view />
       </a-layout-content>
+      <a-layout-footer class="layout-footer">
+        <div class="footer-content">
+          <p>报告分析系统 ©2025 Created by YeJinzhou</p>
+        </div>
+      </a-layout-footer>
     </a-layout>
-
-    <a-layout-footer class="layout-footer">
-      <div class="footer-content">
-        <p>报告分析系统 ©2025 Created by 技术团队</p>
-      </div>
-    </a-layout-footer>
   </a-layout>
 </template>
 
@@ -65,10 +60,7 @@
 import { ref, watch, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { message } from 'ant-design-vue';
-import {
-  UserOutlined,
-  DownOutlined,
-} from '@ant-design/icons-vue';
+import { UserOutlined, DownOutlined } from '@ant-design/icons-vue';
 import menuConfig from '../menu.js';
 import { useUserStore } from '@/stores';
 
@@ -135,13 +127,14 @@ const handleLogout = async () => {
   justify-content: space-between;
   align-items: center;
   padding: 0 24px;
-  max-width: 1200px;
   margin: 0 auto;
 }
 
 .logo h2 {
   color: #1890ff;
   margin: 0;
+  height: 64px;
+  line-height: 64px;
 }
 
 .user-actions {
@@ -164,7 +157,7 @@ const handleLogout = async () => {
 
 .layout-footer {
   text-align: center;
-  background: #fff;
+  background: #f5f5f5;
   padding: 16px 0;
 }
 
