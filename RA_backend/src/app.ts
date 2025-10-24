@@ -24,6 +24,11 @@ const sessionConfig = {
 
 // 中间件
 app.use(requestLogger);
+// 统一设置响应编码，解决中文乱码问题
+app.use(async (ctx, next) => {
+  ctx.set('Content-Type', 'application/json; charset=utf-8');
+  await next();
+});
 app.use(cors({
   credentials: true, // 允许携带 Cookie
   origin: process.env.NODE_ENV === 'production' 
