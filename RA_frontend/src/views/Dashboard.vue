@@ -11,21 +11,14 @@
       <a-col :span="24">
         <a-card title="系统功能概览">
           <a-row :gutter="[16, 16]">
-            <a-col :span="8">
-              <a-card hoverable @click="goToUsers">
-                <template #title> <UserOutlined /> 用户管理 </template>
-                <p>管理系统用户，包括添加、编辑、删除用户等操作。</p>
-              </a-card>
-            </a-col>
-
-            <a-col :span="8">
+            <a-col :span="12">
               <a-card hoverable @click="goToPatients">
                 <template #title> <TeamOutlined /> 患者管理 </template>
                 <p>管理患者信息，包括患者资料录入、编辑、查询等。</p>
               </a-card>
             </a-col>
 
-            <a-col :span="8">
+            <a-col :span="12">
               <a-card hoverable @click="goToReports">
                 <template #title> <FileTextOutlined /> 报告管理 </template>
                 <p>生成、编辑、查看和导出各类分析报告。</p>
@@ -39,27 +32,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { message } from 'ant-design-vue';
-import { useUserStore } from '@/stores';
-import { UserOutlined, TeamOutlined, FileTextOutlined } from '@ant-design/icons-vue';
+import { TeamOutlined, FileTextOutlined } from '@ant-design/icons-vue';
 
 const router = useRouter();
-const userStore = useUserStore();
-
-// 页面加载时校验用户信息
-onMounted(() => {
-  if (!userStore.isAuthenticated) {
-    message.warning('请先登录');
-    router.push('/login');
-  }
-});
-
-// 跳转到用户管理页面
-const goToUsers = () => {
-  router.push('/users');
-};
 
 // 跳转到患者管理页面
 const goToPatients = () => {

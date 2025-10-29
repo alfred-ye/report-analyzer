@@ -44,12 +44,17 @@ export const register = (data: RegisterRequest): Promise<RegisterResponse> => {
   return apiClient.post('/user/register', data);
 };
 
-// 获取用户信息
-export const getUserInfo = (): Promise<LoginResponse> => {
-  return apiClient.get('/user/me');
-};
+export interface GetInfoResponse {
+  code: number;
+  data: {
+    id: number;
+    username: string;
+    createdAt: string;
+  };
+  message: string;
+}
 
-// 用户退出登录
-export const logout = (): Promise<any> => {
-  return apiClient.post('/user/logout');
+// 获取用户信息
+export const getUserInfo = (): Promise<GetInfoResponse> => {
+  return apiClient.get('/user/getInfo');
 };

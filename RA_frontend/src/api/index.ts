@@ -28,7 +28,7 @@ const apiClient = axios.create({
 // 请求拦截器
 apiClient.interceptors.request.use(
   (config) => {
-    // 可以在这里添加认证token等
+    // 添加认证token
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -49,11 +49,10 @@ apiClient.interceptors.response.use(
   (error) => {
     // 统一错误处理
     if (error.response?.status === 401) {
-      // 处理未授权错误
+      // 处理未授权错误，只清除token，不直接重定向
       localStorage.removeItem('token');
-      window.location.href = '/login';
     }
-    return Promise.reject(error);
+    return Promise.reject(error.response?.data || error.message);
   },
 );
 

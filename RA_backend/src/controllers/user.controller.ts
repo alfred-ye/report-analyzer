@@ -184,31 +184,43 @@ export class UserController {
   };
 
   /**
-   * 用户登出
+   * 获取当前用户信息（需要认证）
    * @param ctx Koa上下文
    */
-  public logout = async (ctx: Context): Promise<void> => {
+  public getInfo = async (ctx: Context): Promise<void> => {
     try {
-      // 清除 refreshToken Cookie
-      ctx.cookies.set('refreshToken', '', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 0, // 立即过期
-        path: '/api/user',
-      });
+      // 从认证中间件获取用户ID
+      if (!ctx.user || !ctx.user.userId) {
+        ctx.status = 401;
+        ctx.body = {
+          code: 401,
+          message: '用户未认证',
+        } as ApiResponse<null>;
+        return;
+      }
+
+      const user = await this.userService.getUserById(ctx.user.userId);
 
       ctx.status = 200;
       ctx.body = {
         code: 200,
-        message: '登出成功',
-      } as ApiResponse<null>;
-    } catch {
-      ctx.status = 500;
-      ctx.body = {
-        code: 500,
-        message: '服务器内部错误',
-      } as ApiResponse<null>;
+        data: user,
+        message: '获取用户信息成功',
+      } as ApiResponse<typeof user>;
+    } catch (error) {
+      if (error instanceof UserNotFoundError) {
+        ctx.status = 404;
+        ctx.body = {
+          code: 404,
+          message: error.message,
+        } as ApiResponse<null>;
+      } else {
+        ctx.status = 500;
+        ctx.body = {
+          code: 500,
+          message: '服务器内部错误',
+        } as ApiResponse<null>;
+      }
     }
   };
 

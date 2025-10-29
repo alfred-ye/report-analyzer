@@ -54,16 +54,30 @@ const router = createRouter({
 });
 
 // 全局前置守卫
-router.beforeEach((to, _from, next) => {
+router.beforeEach(async (to, _from, next) => {
   // 获取用户store
   const userStore = useUserStore();
 
   // 如果访问的是需要认证的页面且没有token，则重定向到登录页
   if (to.path !== '/login' && to.path !== '/register' && !userStore.token) {
     next('/login');
-  } else {
-    next();
+    return;
   }
+
+  // 如果有token但没有用户信息，尝试获取用户信息
+  if (userStore.token && !userStore.user) {
+    try {
+      await userStore.fetchUserInfo();
+    } catch (error) {
+      // 获取用户信息失败，清除token并重定向到登录页
+      userStore.logout();
+      next('/login');
+      return;
+    }
+  }
+
+  // 如果是从登录页跳转到首页，且用户信息已获取，则允许访问
+  next();
 });
 
 export default router;

@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia';
-import { login, getUserInfo, logout as logoutAPI } from '../api/userService';
+import { login, getUserInfo } from '../api/userService';
 import type { LoginRequest, LoginResponseData } from '../api/userService';
 import { ref } from 'vue';
 
 interface User {
   id: number;
   username: string;
+  createdAt?: string;
 }
 
 export const useUserStore = defineStore('user', () => {
@@ -41,18 +42,10 @@ export const useUserStore = defineStore('user', () => {
   };
 
   const logout = async () => {
-    try {
-      // 调用后端登出接口
-      await logoutAPI();
-    } catch (error) {
-      console.error('Logout API error:', error);
-    } finally {
-      // 无论API调用成功与否，都清除本地状态
-      token.value = null;
-      user.value = null;
-      isAuthenticated.value = false;
-      localStorage.removeItem('token');
-    }
+    // 简单实现：只清除客户端状态
+    token.value = '';
+    user.value = null;
+    localStorage.removeItem('token');
   };
 
   const fetchUserInfo = async () => {
@@ -60,7 +53,7 @@ export const useUserStore = defineStore('user', () => {
 
     try {
       const response = await getUserInfo();
-      user.value = response.data.user;
+      user.value = response.data;
       isAuthenticated.value = true;
     } catch (error) {
       logout();
