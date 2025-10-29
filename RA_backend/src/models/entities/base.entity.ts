@@ -1,4 +1,14 @@
-import { Model, Column, DataType, CreatedAt, UpdatedAt, PrimaryKey, AutoIncrement, BeforeCreate, BeforeUpdate } from 'sequelize-typescript';
+import {
+  Model,
+  Column,
+  DataType,
+  CreatedAt,
+  UpdatedAt,
+  PrimaryKey,
+  AutoIncrement,
+  BeforeCreate,
+  BeforeUpdate,
+} from 'sequelize-typescript';
 import { TimezoneUtil } from '../../utils/timezone.utils';
 
 /**
@@ -6,7 +16,7 @@ import { TimezoneUtil } from '../../utils/timezone.utils';
  * 提供通用的ID和时间字段处理
  * 所有实体都应该继承此类
  */
-export abstract class BaseEntity<T extends {}> extends Model<T> {
+export abstract class BaseEntity<T extends object> extends Model<T> {
   @PrimaryKey
   @AutoIncrement
   @Column(DataType.INTEGER)
@@ -17,7 +27,7 @@ export abstract class BaseEntity<T extends {}> extends Model<T> {
     type: DataType.DATE,
     field: 'created_at',
     allowNull: false,
-    defaultValue: DataType.NOW
+    defaultValue: DataType.NOW,
   })
   createdAt!: Date;
 
@@ -26,18 +36,18 @@ export abstract class BaseEntity<T extends {}> extends Model<T> {
     type: DataType.DATE,
     field: 'updated_at',
     allowNull: false,
-    defaultValue: DataType.NOW
+    defaultValue: DataType.NOW,
   })
   updatedAt!: Date;
 
   @BeforeCreate
-  static setCreatedAt(instance: BaseEntity<any>) {
+  static setCreatedAt(instance: BaseEntity<object>) {
     instance.createdAt = TimezoneUtil.getChinaTime();
     instance.updatedAt = TimezoneUtil.getChinaTime();
   }
 
   @BeforeUpdate
-  static setUpdatedAt(instance: BaseEntity<any>) {
+  static setUpdatedAt(instance: BaseEntity<object>) {
     instance.updatedAt = TimezoneUtil.getChinaTime();
   }
 

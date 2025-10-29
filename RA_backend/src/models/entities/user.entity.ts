@@ -1,4 +1,4 @@
-import { Table, Column, Model, DataType, HasMany, Unique } from 'sequelize-typescript';
+import { Table, Column, DataType, HasMany, Unique } from 'sequelize-typescript';
 import { Patient } from './patient.entity';
 import { BaseEntity } from './base.entity';
 

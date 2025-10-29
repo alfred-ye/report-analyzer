@@ -1,5 +1,12 @@
 import { UserRepository } from '../repositories/user.repository';
-import { RegisterUserDto, LoginUserDto, RegisterUserResponseDto, LoginUserResponseDto, UserInfoResponseDto, LoginResponseWithTokenDto } from '../models/dtos/user.dto';
+import {
+  RegisterUserDto,
+  LoginUserDto,
+  RegisterUserResponseDto,
+  LoginUserResponseDto,
+  UserInfoResponseDto,
+  LoginResponseWithTokenDto,
+} from '../models/dtos/user.dto';
 import * as bcrypt from 'bcrypt';
 import { JwtUtil } from '../utils/jwt.utils';
 
@@ -58,7 +65,7 @@ export class UserService {
         name: registerData.patientName,
         medicalRecordNumber: registerData.medicalRecordNumber,
         primaryIssue: registerData.primaryIssue,
-      }
+      },
     );
 
     return {
@@ -88,7 +95,7 @@ export class UserService {
     // 生成 JWT token
     const token = JwtUtil.generateToken({
       userId: user.id,
-      username: user.username
+      username: user.username,
     });
 
     // 返回用户信息和 token
@@ -97,7 +104,7 @@ export class UserService {
       user: {
         id: user.id,
         username: user.username,
-      }
+      },
     };
   }
 
@@ -126,7 +133,7 @@ export class UserService {
     // 生成访问 token（15分钟）
     const accessToken = JwtUtil.generateToken({
       userId: user.id,
-      username: user.username
+      username: user.username,
     });
 
     // 生成刷新 token（7天）
@@ -139,7 +146,7 @@ export class UserService {
       user: {
         id: user.id,
         username: user.username,
-      }
+      },
     };
   }
 
@@ -150,11 +157,11 @@ export class UserService {
    */
   public async getUserById(id: number): Promise<UserInfoResponseDto> {
     const user = await this.userRepository.findById(id);
-    
+
     if (!user) {
       throw new UserNotFoundError('用户不存在');
     }
-    
+
     return {
       id: user.id,
       username: user.username,
@@ -167,11 +174,11 @@ export class UserService {
    * @param refreshToken 刷新 token
    * @returns Promise<{accessToken: string}>
    */
-  public async refreshAccessToken(refreshToken: string): Promise<{accessToken: string}> {
+  public async refreshAccessToken(refreshToken: string): Promise<{ accessToken: string }> {
     try {
       // 验证刷新 token
       const userId = JwtUtil.verifyRefreshToken(refreshToken);
-      
+
       // 获取用户信息
       const user = await this.userRepository.findById(userId);
       if (!user) {
@@ -181,7 +188,7 @@ export class UserService {
       // 生成新的访问 token（15分钟）
       const accessToken = JwtUtil.generateToken({
         userId: user.id,
-        username: user.username
+        username: user.username,
       });
 
       return { accessToken };

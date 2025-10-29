@@ -19,18 +19,25 @@ export class PatientRepository {
    * @param options 查询选项
    * @returns Promise<PatientQueryResult>
    */
-  public async findByUserId(userId: number, options: PatientQueryOptions): Promise<PatientQueryResult> {
+  public async findByUserId(
+    userId: number,
+    options: PatientQueryOptions,
+  ): Promise<PatientQueryResult> {
     const { page, pageSize, search } = options;
     const offset = (page - 1) * pageSize;
 
     // 构建查询条件
-    const whereCondition: any = { userId, deletedAt: null };
-    
+    const whereCondition: {
+      userId: number;
+      deletedAt: null;
+      [Op.or]?: Array<{ [key: string]: { [Op.like]: string } }>;
+    } = { userId, deletedAt: null };
+
     if (search) {
       whereCondition[Op.or] = [
         { name: { [Op.like]: `%${search}%` } },
         { medicalRecordNumber: { [Op.like]: `%${search}%` } },
-        { primaryIssue: { [Op.like]: `%${search}%` } }
+        { primaryIssue: { [Op.like]: `%${search}%` } },
       ];
     }
 
@@ -39,12 +46,12 @@ export class PatientRepository {
       where: whereCondition,
       limit: pageSize,
       offset,
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
 
     return {
       patients: result.rows,
-      total: result.count
+      total: result.count,
     };
   }
 
@@ -59,8 +66,8 @@ export class PatientRepository {
       where: {
         id: patientId,
         userId,
-        deletedAt: null
-      }
+        deletedAt: null,
+      },
     });
   }
 
@@ -72,14 +79,14 @@ export class PatientRepository {
    */
   public async findByMedicalRecordNumberAndUserId(
     medicalRecordNumber: string,
-    userId: number
+    userId: number,
   ): Promise<Patient | null> {
     return await Patient.findOne({
       where: {
         medicalRecordNumber,
         userId,
-        deletedAt: null
-      }
+        deletedAt: null,
+      },
     });
   }
 
@@ -97,8 +104,9 @@ export class PatientRepository {
    * @param patientData 患者数据
    * @returns Promise<Patient>
    */
-  public async create(patientData: Partial<Patient>): Promise<Patient> {
-    return await Patient.create(patientData as any);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  public async create(patientData: any): Promise<Patient> {
+    return (await Patient.create(patientData)) as Patient;
   }
 
   /**
@@ -109,7 +117,7 @@ export class PatientRepository {
    */
   public async update(id: number, updateData: Partial<Patient>): Promise<Patient | null> {
     const patient = await Patient.findByPk(id);
-    
+
     if (!patient) {
       return null;
     }
@@ -125,7 +133,7 @@ export class PatientRepository {
    */
   public async softDelete(id: number): Promise<void> {
     const patient = await Patient.findByPk(id);
-    
+
     if (patient) {
       await patient.destroy();
     }
@@ -140,8 +148,8 @@ export class PatientRepository {
     return await Patient.count({
       where: {
         userId,
-        deletedAt: null
-      }
+        deletedAt: null,
+      },
     });
   }
 }

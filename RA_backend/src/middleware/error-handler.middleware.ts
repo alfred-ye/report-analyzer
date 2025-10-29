@@ -23,7 +23,7 @@ export const errorHandler = async (ctx: Context, next: Next): Promise<void> => {
     // 根据错误类型设置相应的状态码和消息
     if (error instanceof Error) {
       message = error.message;
-      
+
       // 可以根据具体的错误类型设置不同的状态码
       if (error.name === 'ValidationError') {
         code = 400;
@@ -38,11 +38,11 @@ export const errorHandler = async (ctx: Context, next: Next): Promise<void> => {
 
     // 设置HTTP状态码
     ctx.status = code;
-    
+
     // 构造错误响应
     const errorResponse: ErrorResponse = {
       code,
-      message
+      message,
     };
 
     // 在开发环境中返回错误堆栈
@@ -54,7 +54,7 @@ export const errorHandler = async (ctx: Context, next: Next): Promise<void> => {
     ctx.body = {
       code: errorResponse.code,
       message: errorResponse.message,
-      ...(errorResponse.stack ? { stack: errorResponse.stack } : {})
+      ...(errorResponse.stack ? { stack: errorResponse.stack } : {}),
     };
 
     // 记录错误日志

@@ -16,34 +16,34 @@ export const authMiddleware = async (ctx: Context, next: Next): Promise<void> =>
   try {
     // 从请求头中获取 Authorization
     const authorization = ctx.headers.authorization;
-    
+
     if (!authorization) {
       ctx.status = 401;
       ctx.body = {
         code: 401,
-        message: '缺少认证信息'
+        message: '缺少认证信息',
       };
       return;
     }
 
     // 提取 token
     const token = JwtUtil.extractTokenFromHeader(authorization);
-    
+
     if (!token) {
       ctx.status = 401;
       ctx.body = {
         code: 401,
-        message: 'Token 格式错误，请使用 Bearer token'
+        message: 'Token 格式错误，请使用 Bearer token',
       };
       return;
     }
 
     // 验证 token
     const payload = JwtUtil.verifyToken(token);
-    
+
     // 将用户信息添加到上下文中
     ctx.user = payload;
-    
+
     // 继续执行后续中间件
     await next();
   } catch (error) {
@@ -51,13 +51,13 @@ export const authMiddleware = async (ctx: Context, next: Next): Promise<void> =>
       ctx.status = 401;
       ctx.body = {
         code: 401,
-        message: error.message
+        message: error.message,
       };
     } else {
       ctx.status = 401;
       ctx.body = {
         code: 401,
-        message: '认证失败'
+        message: '认证失败',
       };
     }
   }
@@ -70,18 +70,18 @@ export const authMiddleware = async (ctx: Context, next: Next): Promise<void> =>
 export const optionalAuthMiddleware = async (ctx: Context, next: Next): Promise<void> => {
   try {
     const authorization = ctx.headers.authorization;
-    
+
     if (authorization) {
       const token = JwtUtil.extractTokenFromHeader(authorization);
-      
+
       if (token) {
         const payload = JwtUtil.verifyToken(token);
         ctx.user = payload;
       }
     }
-    
+
     await next();
-  } catch (error) {
+  } catch {
     // 可选认证失败时不阻止请求，只是不设置用户信息
     await next();
   }

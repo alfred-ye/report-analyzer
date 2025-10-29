@@ -25,8 +25,9 @@ export class UserRepository {
    * @param user 用户数据
    * @returns Promise<User>
    */
-  public async createUser(user: Partial<User>): Promise<User> {
-    return await User.create(user as any);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  public async createUser(user: any): Promise<User> {
+    return (await User.create(user)) as User;
   }
 
   /**
@@ -36,28 +37,30 @@ export class UserRepository {
    * @returns Promise<{user: User, patient: Patient}>
    */
   public async createUserWithPatient(
-    userData: Partial<User>,
-    patientData: Partial<Patient>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    userData: any,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    patientData: any,
   ): Promise<{ user: User; patient: Patient }> {
     // 使用事务确保数据一致性
     const transaction = await User.sequelize!.transaction();
-    
+
     try {
       // 创建用户
-      const user = await User.create(userData as any, { transaction });
-      
+      const user = await User.create(userData, { transaction });
+
       // 创建患者并关联用户
       const patient = await Patient.create(
         {
           ...patientData,
           userId: user.id,
-        } as any,
-        { transaction }
+        },
+        { transaction },
       );
-      
+
       // 提交事务
       await transaction.commit();
-      
+
       return { user, patient };
     } catch (error) {
       // 回滚事务

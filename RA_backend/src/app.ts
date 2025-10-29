@@ -6,7 +6,7 @@ import { sequelize } from './config/database.config';
 import userRouter from './routes/user.routes';
 import patientRouter from './routes/patient.routes';
 import { errorHandler } from './middleware/error-handler.middleware';
-import { csrfTokenMiddleware, csrfValidationMiddleware } from './middleware/csrf.middleware';
+import { csrfTokenMiddleware } from './middleware/csrf.middleware';
 import { requestLogger } from './middleware/request-logger.middleware';
 
 const app = new Koa();
@@ -29,12 +29,15 @@ app.use(async (ctx, next) => {
   ctx.set('Content-Type', 'application/json; charset=utf-8');
   await next();
 });
-app.use(cors({
-  credentials: true, // 允许携带 Cookie
-  origin: process.env.NODE_ENV === 'production' 
-    ? process.env.FRONTEND_URL || 'https://your-domain.com'
-    : 'http://localhost:3001' // 前端开发地址
-}));
+app.use(
+  cors({
+    credentials: true, // 允许携带 Cookie
+    origin:
+      process.env.NODE_ENV === 'production'
+        ? process.env.FRONTEND_URL || 'https://your-domain.com'
+        : 'http://localhost:3001', // 前端开发地址
+  }),
+);
 app.use(bodyParser());
 app.use(session(sessionConfig, app));
 app.use(csrfTokenMiddleware); // CSRF Token 生成
@@ -45,9 +48,9 @@ app.use(errorHandler);
 app.use(async (ctx, next) => {
   if (ctx.path === '/test-endpoint') {
     ctx.status = 200;
-    ctx.body = { 
+    ctx.body = {
       message: 'Test endpoint working',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
   } else {
     await next();

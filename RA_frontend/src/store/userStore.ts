@@ -18,7 +18,7 @@ export const useUserStore = defineStore('user', () => {
   const loginUser = async (credentials: LoginRequest): Promise<LoginResponseData> => {
     try {
       const response = await login(credentials);
-      
+
       // 根据实际响应结构获取accessToken和用户信息
       const { accessToken, user: userData } = response.data;
       token.value = accessToken;

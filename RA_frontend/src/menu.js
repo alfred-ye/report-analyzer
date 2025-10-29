@@ -2,7 +2,7 @@ import {
   DashboardOutlined,
   UserOutlined,
   TeamOutlined,
-  FileTextOutlined
+  FileTextOutlined,
 } from '@ant-design/icons-vue';
 
 // 菜单配置文件
@@ -14,9 +14,9 @@ export const menuConfig = [
     children: [
       {
         key: '/dashboard',
-        title: '仪表板'
+        title: '仪表板',
       },
-    ]
+    ],
   },
   {
     key: 'sub2',
@@ -25,9 +25,9 @@ export const menuConfig = [
     children: [
       {
         key: '/patients',
-        title: '患者列表'
-      }
-    ]
+        title: '患者列表',
+      },
+    ],
   },
   {
     key: 'sub3',
@@ -36,10 +36,10 @@ export const menuConfig = [
     children: [
       {
         key: '/reports',
-        title: '报告列表'
-      }
-    ]
-  }
+        title: '报告列表',
+      },
+    ],
+  },
 ];
 
 export default menuConfig;

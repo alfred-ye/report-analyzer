@@ -128,13 +128,13 @@ export class UserController {
 
   public getUser = async (ctx: Context): Promise<void> => {
     const { id } = ctx.params as GetUserParams;
-    
+
     const user = await this.userService.getUserById(id);
-    
+
     ctx.body = {
       code: 200,
       data: user,
-      message: 'success'
+      message: 'success',
     };
   };
 }
@@ -156,11 +156,11 @@ export class UserService {
 
   public async getUserById(id: number): Promise<User> {
     const user = await this.userRepository.findById(id);
-    
+
     if (!user) {
       throw new NotFoundError('User not found');
     }
-    
+
     return user;
   }
 }

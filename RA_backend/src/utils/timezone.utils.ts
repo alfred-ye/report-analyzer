@@ -12,8 +12,8 @@ export class TimezoneUtil {
    */
   public static getChinaTime(): Date {
     const now = new Date();
-    const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
-    const chinaTime = new Date(utcTime + (3600000 * this.CHINA_TIMEZONE_OFFSET));
+    const utcTime = now.getTime() + now.getTimezoneOffset() * 60000;
+    const chinaTime = new Date(utcTime + 3600000 * this.CHINA_TIMEZONE_OFFSET);
     return chinaTime;
   }
 
@@ -24,7 +24,7 @@ export class TimezoneUtil {
    */
   public static convertUTCToChinaTime(utcDate: Date): Date {
     const utcTime = utcDate.getTime();
-    const chinaTime = new Date(utcTime + (3600000 * this.CHINA_TIMEZONE_OFFSET));
+    const chinaTime = new Date(utcTime + 3600000 * this.CHINA_TIMEZONE_OFFSET);
     return chinaTime;
   }
 
@@ -34,7 +34,10 @@ export class TimezoneUtil {
    * @param format 格式模板，默认为 'YYYY-MM-DD HH:mm:ss'
    * @returns string 格式化后的时间字符串
    */
-  public static formatChinaTime(date: Date = this.getChinaTime(), format: string = 'YYYY-MM-DD HH:mm:ss'): string {
+  public static formatChinaTime(
+    date: Date = this.getChinaTime(),
+    format: string = 'YYYY-MM-DD HH:mm:ss',
+  ): string {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
@@ -43,12 +46,12 @@ export class TimezoneUtil {
     const seconds = String(date.getSeconds()).padStart(2, '0');
 
     const formatMap: Record<string, string> = {
-      'YYYY': String(year),
-      'MM': month,
-      'DD': day,
-      'HH': hours,
-      'mm': minutes,
-      'ss': seconds
+      YYYY: String(year),
+      MM: month,
+      DD: day,
+      HH: hours,
+      mm: minutes,
+      ss: seconds,
     };
 
     let formatted = format;

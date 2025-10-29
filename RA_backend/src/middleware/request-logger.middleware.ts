@@ -28,8 +28,14 @@ function getCurrentDateDir(): string {
 // 创建日志写入流
 let currentDate = getCurrentDate();
 let currentDateDir = getCurrentDateDir();
-let accessLogStream = fs.createWriteStream(path.join(currentDateDir, 'access.log'), { flags: 'a', encoding: 'utf8' });
-let errorLogStream = fs.createWriteStream(path.join(currentDateDir, 'error.log'), { flags: 'a', encoding: 'utf8' });
+let accessLogStream = fs.createWriteStream(path.join(currentDateDir, 'access.log'), {
+  flags: 'a',
+  encoding: 'utf8',
+});
+let errorLogStream = fs.createWriteStream(path.join(currentDateDir, 'error.log'), {
+  flags: 'a',
+  encoding: 'utf8',
+});
 
 // 更新日志流函数（用于日期变更时）
 async function updateLogStreams(): Promise<void> {
@@ -38,15 +44,21 @@ async function updateLogStreams(): Promise<void> {
     // 关闭旧的流
     accessLogStream.end();
     errorLogStream.end();
-    
+
     // 更新日期和目录
     currentDate = newDate;
     currentDateDir = getCurrentDateDir();
-    
+
     // 创建新的流
-    accessLogStream = fs.createWriteStream(path.join(currentDateDir, 'access.log'), { flags: 'a', encoding: 'utf8' });
-    errorLogStream = fs.createWriteStream(path.join(currentDateDir, 'error.log'), { flags: 'a', encoding: 'utf8' });
-    
+    accessLogStream = fs.createWriteStream(path.join(currentDateDir, 'access.log'), {
+      flags: 'a',
+      encoding: 'utf8',
+    });
+    errorLogStream = fs.createWriteStream(path.join(currentDateDir, 'error.log'), {
+      flags: 'a',
+      encoding: 'utf8',
+    });
+
     // 同步更新顶层日志文件
     await syncLatestLogFiles();
   }
@@ -55,20 +67,20 @@ async function updateLogStreams(): Promise<void> {
 // 同步更新顶层日志文件
 async function syncLatestLogFiles(): Promise<void> {
   const dateDir = getCurrentDateDir();
-  
+
   // 确保日期目录存在
   if (!fs.existsSync(dateDir)) {
     fs.mkdirSync(dateDir, { recursive: true });
   }
-  
+
   // 获取顶层日志文件路径
   const topLevelAccessLogPath = path.join(logDir, 'access.log');
   const topLevelErrorLogPath = path.join(logDir, 'error.log');
-  
+
   // 获取日期目录日志文件路径
   const dateDirAccessLogPath = path.join(dateDir, 'access.log');
   const dateDirErrorLogPath = path.join(dateDir, 'error.log');
-  
+
   // 使用同步文件读写确保数据一致性
   try {
     // 将日期目录的访问日志内容追加到顶层访问日志
@@ -76,7 +88,7 @@ async function syncLatestLogFiles(): Promise<void> {
       const accessData = fs.readFileSync(dateDirAccessLogPath, 'utf8');
       fs.appendFileSync(topLevelAccessLogPath, accessData, 'utf8');
     }
-    
+
     // 将日期目录的错误日志内容追加到顶层错误日志
     if (fs.existsSync(dateDirErrorLogPath)) {
       const errorData = fs.readFileSync(dateDirErrorLogPath, 'utf8');
@@ -117,7 +129,7 @@ function formatRequestLog(ctx: Context, duration: number): string {
   const contentLength = ctx.response.length || 0;
   const userAgent = ctx.headers['user-agent'] || '-';
   const ip = ctx.ip || ctx.ips.length > 0 ? ctx.ips.join(',') : ctx.get('X-Forwarded-For') || '-';
-  
+
   return `[${timestamp}] ${ip} "${method} ${url}" ${status} ${contentLength} "${userAgent}" ${duration}ms`;
 }
 
@@ -130,10 +142,10 @@ function formatRequestParams(ctx: Context): string {
   const params = ctx.params || {};
   const query = ctx.query || {};
   const body = ctx.request.body || {};
-  
+
   // 获取请求头信息
   const headers = ctx.headers || {};
-  
+
   return `Params: ${JSON.stringify(params)} | Query: ${JSON.stringify(query)} | Body: ${JSON.stringify(body)} | Headers: ${JSON.stringify(headers)}`;
 }
 
@@ -145,13 +157,13 @@ function formatRequestParams(ctx: Context): string {
 function formatResponseData(ctx: Context): string {
   // 确保获取到响应体，即使在中间件执行完毕后
   let responseBody = ctx.body;
-  
+
   // 如果响应体是流或Buffer，不尝试序列化
   if (responseBody instanceof Buffer) {
     try {
       // 尝试将Buffer转换为字符串
       responseBody = responseBody.toString('utf8');
-    } catch (error) {
+    } catch {
       // 如果转换失败，记录类型信息
       responseBody = `[Buffer response body of length: ${(responseBody as Buffer).length}]`;
     }
@@ -159,7 +171,7 @@ function formatResponseData(ctx: Context): string {
     try {
       // 尝试序列化响应体，确保使用UTF-8编码
       responseBody = JSON.stringify(responseBody, null, 0);
-    } catch (error) {
+    } catch {
       // 如果序列化失败，记录类型信息
       responseBody = `[Non-serializable response body of type: ${typeof ctx.body}]`;
     }
@@ -169,10 +181,10 @@ function formatResponseData(ctx: Context): string {
     // 确保其他类型的响应体转换为字符串
     responseBody = String(responseBody);
   }
-  
+
   const status = ctx.status;
   const responseHeaders = ctx.response.headers || {};
-  
+
   return `Status: ${status} | Headers: ${JSON.stringify(responseHeaders)} | Response: ${responseBody}`;
 }
 
@@ -183,13 +195,13 @@ function formatResponseData(ctx: Context): string {
 export const requestLogger = async (ctx: Context, next: Next): Promise<void> => {
   // 检查是否需要更新日志流（日期变更）
   await updateLogStreams();
-  
+
   const startTime = Date.now();
-  
+
   // 重写 ctx.body 的 setter 以捕获响应数据
   const originalBody = ctx.body;
-  let responseBody: any = originalBody;
-  
+  let responseBody: unknown = originalBody;
+
   Object.defineProperty(ctx, 'body', {
     get() {
       return responseBody;
@@ -197,9 +209,9 @@ export const requestLogger = async (ctx: Context, next: Next): Promise<void> => 
     set(value) {
       responseBody = value;
     },
-    configurable: true
+    configurable: true,
   });
-  
+
   try {
     await next();
   } catch (error) {
@@ -207,39 +219,45 @@ export const requestLogger = async (ctx: Context, next: Next): Promise<void> => 
     const duration = Date.now() - startTime;
     const requestLog = formatRequestLog(ctx, duration);
     const errorDetails = formatRequestParams(ctx);
-    
-    errorLogStream.write(`[${formatTimestamp()}] EXCEPTION ${requestLog}\n${errorDetails}\nError: ${error instanceof Error ? error.stack : String(error)}\n`, 'utf8');
-    
+
+    errorLogStream.write(
+      `[${formatTimestamp()}] EXCEPTION ${requestLog}\n${errorDetails}\nError: ${error instanceof Error ? error.stack : String(error)}\n`,
+      'utf8',
+    );
+
     // 同步更新顶层日志文件
     await syncLatestLogFiles();
-    
+
     // 重新抛出错误，让错误处理中间件处理
     throw error;
   } finally {
     // 无论是否发生错误，都记录请求和响应日志
     const duration = Date.now() - startTime;
-    
+
     // 记录请求参数（在next()调用后，bodyParser中间件已经解析了请求体）
     const requestParams = formatRequestParams(ctx);
-    accessLogStream.write(`[${formatTimestamp()}] [REQUEST] ${ctx.method} ${ctx.url}\n${requestParams}\n`, 'utf8');
-    
+    accessLogStream.write(
+      `[${formatTimestamp()}] [REQUEST] ${ctx.method} ${ctx.url}\n${requestParams}\n`,
+      'utf8',
+    );
+
     const requestLog = formatRequestLog(ctx, duration);
-    
+
     // 写入访问日志
     accessLogStream.write(`${requestLog}\n`, 'utf8');
-    
+
     // 记录响应体（在所有环境中）
     // 即使在错误情况下也要记录响应体
     // 添加调试信息以确保响应体被记录
     const responseLog = formatResponseData(ctx);
     accessLogStream.write(`[RESPONSE BODY] ${responseLog}\n`, 'utf8');
-    
+
     // 确保日志被刷新到文件
     accessLogStream.write('', 'utf8', () => {
       // 同步更新顶层日志文件
       syncLatestLogFiles().catch(console.error);
     });
-    
+
     // 如果是错误状态码，写入错误日志
     if (ctx.status >= 400) {
       const errorDetails = formatRequestParams(ctx);
@@ -260,16 +278,16 @@ export const requestLogger = async (ctx: Context, next: Next): Promise<void> => 
 export const databaseLogger = async (msg: string): Promise<void> => {
   // 检查是否需要更新日志流（日期变更）
   await updateLogStreams();
-  
+
   const timestamp = formatTimestamp();
   const logMessage = `[${timestamp}] DB: ${msg}`;
-  
+
   // 写入访问日志
   accessLogStream.write(`${logMessage}\n`, 'utf8');
-  
+
   // 同步更新顶层日志文件
   await syncLatestLogFiles();
-  
+
   // 在开发环境中同时输出到控制台
   if (process.env.NODE_ENV === 'development') {
     console.log(logMessage);

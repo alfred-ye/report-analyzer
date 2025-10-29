@@ -5,9 +5,9 @@ async function getCsrfToken() {
   try {
     const response = await fetch('http://localhost:3000/api/users/csrf-token', {
       method: 'GET',
-      credentials: 'include' // 重要：允许携带 Cookie
+      credentials: 'include', // 重要：允许携带 Cookie
     });
-    
+
     const data = await response.json();
     if (data.code === 200) {
       // 存储 CSRF Token 到 localStorage 或内存中
@@ -23,16 +23,18 @@ async function getCsrfToken() {
 // 2. 用户登录（使用 HttpOnly Cookie）
 async function login(username: string, password: string) {
   try {
+    const headers = {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': localStorage.getItem('csrfToken') || '',
+    };
+
     const response = await fetch('http://localhost:3000/api/users/login', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-Token': localStorage.getItem('csrfToken') || '' // 添加 CSRF Token
-      },
-      credentials: 'include', // 重要：允许设置和携带 Cookie
-      body: JSON.stringify({ username, password })
+      headers,
+      credentials: 'include',
+      body: JSON.stringify({ username, password }),
     });
-    
+
     const data = await response.json();
     if (data.code === 200) {
       // accessToken 可以直接使用，refreshToken 会自动存储在 HttpOnly Cookie 中
@@ -52,11 +54,11 @@ async function refreshAccessToken() {
     const response = await fetch('http://localhost:3000/api/users/refresh-token', {
       method: 'POST',
       headers: {
-        'X-CSRF-Token': localStorage.getItem('csrfToken') || ''
+        'X-CSRF-Token': localStorage.getItem('csrfToken') || '',
       },
-      credentials: 'include' // 重要：携带 refreshToken Cookie
+      credentials: 'include', // 重要：携带 refreshToken Cookie
     });
-    
+
     const data = await response.json();
     if (data.code === 200) {
       localStorage.setItem('accessToken', data.data.accessToken);
@@ -78,21 +80,21 @@ async function refreshAccessToken() {
 async function authenticatedFetch(url: string, options: RequestInit = {}) {
   const accessToken = localStorage.getItem('accessToken');
   const csrfToken = localStorage.getItem('csrfToken');
-  
+
   // 设置认证头
   const headers = {
     ...options.headers,
-    'Authorization': `Bearer ${accessToken}`,
+    Authorization: `Bearer ${accessToken}`,
     'X-CSRF-Token': csrfToken || '',
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
   };
-  
+
   let response = await fetch(url, {
     ...options,
     credentials: 'include',
-    headers
+    headers,
   });
-  
+
   // 如果收到 401，尝试刷新 Token
   if (response.status === 401) {
     const newToken = await refreshAccessToken();
@@ -102,11 +104,11 @@ async function authenticatedFetch(url: string, options: RequestInit = {}) {
       response = await fetch(url, {
         ...options,
         credentials: 'include',
-        headers
+        headers,
       });
     }
   }
-  
+
   return response;
 }
 
@@ -114,15 +116,15 @@ async function authenticatedFetch(url: string, options: RequestInit = {}) {
 async function main() {
   // 页面加载时获取 CSRF Token
   await getCsrfToken();
-  
+
   // 登录
   const loginResult = await login('testuser', 'password123');
   if (loginResult) {
     // 调用需要认证的 API
     const response = await authenticatedFetch('http://localhost:3000/api/users/profile', {
-      method: 'GET'
+      method: 'GET',
     });
-    
+
     const userData = await response.json();
     console.log('用户信息:', userData);
   }
@@ -133,13 +135,13 @@ async function logout() {
   // 清除本地存储的 Token
   localStorage.removeItem('accessToken');
   localStorage.removeItem('csrfToken');
-  
+
   // 可选：调用后端登出接口清除服务器端状态
   await fetch('http://localhost:3000/api/users/logout', {
     method: 'POST',
-    credentials: 'include'
+    credentials: 'include',
   });
-  
+
   // 跳转到登录页面
   window.location.href = '/login';
 }
@@ -149,9 +151,12 @@ let refreshTimer: number | null = null;
 
 function startAutoRefresh() {
   // 每 14 分钟刷新一次 Token（accessToken 有效期 15 分钟）
-  refreshTimer = window.setInterval(async () => {
-    await refreshAccessToken();
-  }, 14 * 60 * 1000);
+  refreshTimer = window.setInterval(
+    async () => {
+      await refreshAccessToken();
+    },
+    14 * 60 * 1000,
+  );
 }
 
 function stopAutoRefresh() {

@@ -1,9 +1,22 @@
 import { Context, Next } from 'koa';
 import crypto from 'crypto';
 
+// 定义 Session 接口
+export interface Session {
+  csrfToken?: string;
+  [key: string]: unknown;
+}
+
+// 定义可能包含 CSRF token 的请求体接口
+interface CsrfRequest {
+  _csrf?: string;
+}
+
 // 扩展 Koa Context 类型以包含 session
-interface CustomContext extends Context {
-  session: any; // 使用 any 类型避免复杂的 session 类型定义
+declare module 'koa' {
+  interface Context {
+    session?: Session | null;
+  }
 }
 
 const CSRF_TOKEN_HEADER = 'x-csrf-token';
@@ -12,12 +25,12 @@ const CSRF_TOKEN_COOKIE = 'csrf-token';
 /**
  * 生成 CSRF Token 并设置到 Cookie
  */
-export const csrfTokenMiddleware = async (ctx: CustomContext, next: Next) => {
+export const csrfTokenMiddleware = async (ctx: Context, next: Next) => {
   // 初始化 session
   if (!ctx.session) {
-    ctx.session = {};
+    ctx.session = {} as Session;
   }
-  
+
   // 如果 session 中没有 CSRF token，生成一个新的
   if (!ctx.session.csrfToken) {
     ctx.session.csrfToken = crypto.randomBytes(32).toString('hex');
@@ -38,7 +51,7 @@ export const csrfTokenMiddleware = async (ctx: CustomContext, next: Next) => {
  * CSRF Token 验证中间件
  * 对非 GET/HEAD/OPTIONS 请求进行验证
  */
-export const csrfValidationMiddleware = async (ctx: CustomContext, next: Next) => {
+export const csrfValidationMiddleware = async (ctx: Context, next: Next) => {
   // 跳过 GET/HEAD/OPTIONS 请求
   if (['GET', 'HEAD', 'OPTIONS'].includes(ctx.method)) {
     await next();
@@ -47,7 +60,7 @@ export const csrfValidationMiddleware = async (ctx: CustomContext, next: Next) =
 
   // 获取 token（优先从 header，其次从 body）
   const tokenFromHeader = ctx.get(CSRF_TOKEN_HEADER);
-  const tokenFromBody = (ctx.request.body as any)?._csrf;
+  const tokenFromBody = (ctx.request.body as CsrfRequest)?._csrf;
   const token = tokenFromHeader || tokenFromBody;
 
   if (!token) {
@@ -88,14 +101,14 @@ export const csrfValidationMiddleware = async (ctx: CustomContext, next: Next) =
  * 可选的 CSRF 验证中间件
  * 用于某些需要 CSRF 保护但不是强制的场景
  */
-export const optionalCsrfMiddleware = async (ctx: CustomContext, next: Next) => {
+export const optionalCsrfMiddleware = async (ctx: Context, next: Next) => {
   if (['GET', 'HEAD', 'OPTIONS'].includes(ctx.method)) {
     await next();
     return;
   }
 
   const tokenFromHeader = ctx.get(CSRF_TOKEN_HEADER);
-  const tokenFromBody = (ctx.request.body as any)?._csrf;
+  const tokenFromBody = (ctx.request.body as CsrfRequest)?._csrf;
   const token = tokenFromHeader || tokenFromBody;
 
   // 确保 session 存在

@@ -1,5 +1,11 @@
 import { PatientRepository } from '../repositories/patient.repository';
-import { CreatePatientDto, UpdatePatientDto, PatientResponseDto, PatientListResponseDto, PatientQueryDto } from '../models/dtos/patient.dto';
+import {
+  CreatePatientDto,
+  UpdatePatientDto,
+  PatientResponseDto,
+  PatientListResponseDto,
+  PatientQueryDto,
+} from '../models/dtos/patient.dto';
 import { Patient } from '../models/entities/patient.entity';
 
 // 自定义错误类
@@ -30,20 +36,23 @@ export class PatientService {
    * @param query 查询参数
    * @returns Promise<PatientListResponseDto>
    */
-  public async getPatientsByUser(userId: number, query: PatientQueryDto): Promise<PatientListResponseDto> {
+  public async getPatientsByUser(
+    userId: number,
+    query: PatientQueryDto,
+  ): Promise<PatientListResponseDto> {
     const { page = 1, pageSize = 9, search } = query;
-    
+
     const result = await this.patientRepository.findByUserId(userId, {
       page,
       pageSize,
-      search
+      search,
     });
 
     return {
-      data: result.patients.map(patient => this.mapToResponseDto(patient)),
+      data: result.patients.map((patient) => this.mapToResponseDto(patient)),
       total: result.total,
       page,
-      pageSize
+      pageSize,
     };
   }
 
@@ -55,7 +64,7 @@ export class PatientService {
    */
   public async getPatientById(patientId: number, userId: number): Promise<PatientResponseDto> {
     const patient = await this.patientRepository.findByIdAndUserId(patientId, userId);
-    
+
     if (!patient) {
       throw new PatientNotFoundError('患者不存在或无访问权限');
     }
@@ -69,13 +78,16 @@ export class PatientService {
    * @param patientData 患者数据
    * @returns Promise<PatientResponseDto>
    */
-  public async createPatient(userId: number, patientData: CreatePatientDto): Promise<PatientResponseDto> {
+  public async createPatient(
+    userId: number,
+    patientData: CreatePatientDto,
+  ): Promise<PatientResponseDto> {
     // 检查病历号是否已存在（同一用户下）
     const existingPatient = await this.patientRepository.findByMedicalRecordNumberAndUserId(
       patientData.medicalRecordNumber,
-      userId
+      userId,
     );
-    
+
     if (existingPatient) {
       throw new DuplicateMedicalRecordError('该病历号已存在');
     }
@@ -84,7 +96,7 @@ export class PatientService {
       userId,
       name: patientData.name,
       medicalRecordNumber: patientData.medicalRecordNumber,
-      primaryIssue: patientData.primaryIssue
+      primaryIssue: patientData.primaryIssue,
     });
 
     return this.mapToResponseDto(patient);
@@ -97,7 +109,11 @@ export class PatientService {
    * @param updateData 更新数据
    * @returns Promise<PatientResponseDto>
    */
-  public async updatePatient(patientId: number, userId: number, updateData: UpdatePatientDto): Promise<PatientResponseDto> {
+  public async updatePatient(
+    patientId: number,
+    userId: number,
+    updateData: UpdatePatientDto,
+  ): Promise<PatientResponseDto> {
     // 检查患者是否存在且有权限访问
     const existingPatient = await this.patientRepository.findByIdAndUserId(patientId, userId);
     if (!existingPatient) {
@@ -105,19 +121,22 @@ export class PatientService {
     }
 
     // 如果更新病历号，检查是否与其他患者冲突
-    if (updateData.medicalRecordNumber && updateData.medicalRecordNumber !== existingPatient.medicalRecordNumber) {
+    if (
+      updateData.medicalRecordNumber &&
+      updateData.medicalRecordNumber !== existingPatient.medicalRecordNumber
+    ) {
       const duplicatePatient = await this.patientRepository.findByMedicalRecordNumberAndUserId(
         updateData.medicalRecordNumber,
-        userId
+        userId,
       );
-      
+
       if (duplicatePatient && duplicatePatient.id !== patientId) {
         throw new DuplicateMedicalRecordError('该病历号已存在');
       }
     }
 
     const updatedPatient = await this.patientRepository.update(patientId, updateData);
-    
+
     if (!updatedPatient) {
       throw new PatientNotFoundError('患者不存在');
     }
@@ -152,7 +171,7 @@ export class PatientService {
       medicalRecordNumber: patient.medicalRecordNumber,
       primaryIssue: patient.primaryIssue,
       createdAt: patient.createdAt,
-      updatedAt: patient.updatedAt
+      updatedAt: patient.updatedAt,
     };
   }
 }

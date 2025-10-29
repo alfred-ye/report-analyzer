@@ -3,7 +3,7 @@ import { UserController } from '../controllers/user.controller';
 import { UserRepository } from '../repositories/user.repository';
 import { UserService } from '../services/user.service';
 import { authMiddleware } from '../middleware/auth.middleware';
-import { optionalCsrfMiddleware, csrfValidationMiddleware } from '../middleware/csrf.middleware';
+import { csrfValidationMiddleware } from '../middleware/csrf.middleware';
 
 // 初始化依赖
 const userRepository = new UserRepository();
@@ -12,7 +12,7 @@ const userController = new UserController(userService);
 
 // 创建路由实例
 const router = new Router({
-  prefix: '/api/user'
+  prefix: '/api/user',
 });
 
 // 公开接口 - 不需要CSRF验证
