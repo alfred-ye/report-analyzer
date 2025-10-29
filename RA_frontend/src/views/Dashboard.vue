@@ -35,6 +35,11 @@
 import { useRouter } from 'vue-router';
 import { TeamOutlined, FileTextOutlined } from '@ant-design/icons-vue';
 
+// 定义组件名称
+defineOptions({
+  name: 'DashboardPage',
+});
+
 const router = useRouter();
 
 // 跳转到患者管理页面

@@ -6,6 +6,7 @@ import { BaseEntity } from './base.entity';
   tableName: 'patients',
   timestamps: true,
   underscored: true,
+  paranoid: true,
 })
 export class Patient extends BaseEntity<Patient> {
   @ForeignKey(() => User)

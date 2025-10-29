@@ -29,6 +29,26 @@ export default defineConfig(({ mode }) => {
           target: proxyTarget,
           changeOrigin: true,
           rewrite: (path) => path,
+          secure: false,
+          cookieDomainRewrite: {
+            '*': '',
+          },
+          onProxyReq: (proxyReq: any, req: any) => {
+            // 确保cookie被正确转发
+            if (req.headers.cookie) {
+              proxyReq.setHeader('cookie', req.headers.cookie);
+            }
+          },
+          onProxyRes: (proxyRes: any) => {
+            // 确保响应中的cookie被正确设置
+            if (proxyRes.headers['set-cookie']) {
+              proxyRes.headers['set-cookie'] = proxyRes.headers['set-cookie'].map(
+                (cookie: string) => {
+                  return cookie.replace(/; secure/i, '');
+                },
+              );
+            }
+          },
         },
       },
     },

@@ -21,8 +21,8 @@ router.post('/login', userController.login);
 router.post('/refresh-token', userController.refreshToken);
 router.get('/csrf-token', userController.getCsrfToken);
 
-// 定义路由（需要认证的接口）- 需要CSRF验证
-router.get('/getInfo', authMiddleware, csrfValidationMiddleware, userController.getInfo);
-router.get('/getInfoById/:id', authMiddleware, csrfValidationMiddleware, userController.getUser);
+// 定义路由（需要认证的接口）
+router.get('/getInfo', authMiddleware, userController.getInfo);
+router.get('/getInfoById/:id', authMiddleware, userController.getUser);
 
 export default router;

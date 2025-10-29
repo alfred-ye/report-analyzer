@@ -107,6 +107,11 @@ import {
 import { register, type RegisterRequest } from '@/apis';
 import { getPasswordConfig } from '@/config';
 
+// 定义组件名称
+defineOptions({
+  name: 'RegisterPage',
+});
+
 const router = useRouter();
 const registerFormRef = ref();
 const loading = ref(false);

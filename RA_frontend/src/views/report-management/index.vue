@@ -8,6 +8,11 @@
 </template>
 
 <script setup lang="ts">
+// 定义组件名称
+defineOptions({
+  name: 'ReportManagementPage',
+});
+
 // 报告管理页面逻辑
 </script>
 

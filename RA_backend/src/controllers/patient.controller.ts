@@ -50,7 +50,8 @@ export class PatientController {
         data: result,
         message: '获取患者列表成功',
       } as ApiResponse<typeof result>;
-    } catch {
+    } catch (error) {
+      console.error('获取患者列表失败:', error);
       ctx.status = 500;
       ctx.body = {
         code: 500,

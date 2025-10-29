@@ -4,6 +4,7 @@ import {
   DataType,
   CreatedAt,
   UpdatedAt,
+  DeletedAt,
   PrimaryKey,
   AutoIncrement,
   BeforeCreate,
@@ -39,6 +40,14 @@ export abstract class BaseEntity<T extends object> extends Model<T> {
     defaultValue: DataType.NOW,
   })
   updatedAt!: Date;
+
+  @DeletedAt
+  @Column({
+    type: DataType.DATE,
+    field: 'deleted_at',
+    allowNull: true,
+  })
+  deletedAt?: Date;
 
   @BeforeCreate
   static setCreatedAt(instance: BaseEntity<object>) {

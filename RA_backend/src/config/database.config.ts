@@ -10,5 +10,5 @@ export const sequelize = new Sequelize({
   storage: path.join(__dirname, '../../database.sqlite'),
   logging: databaseLogger,
   models: [User, Patient],
-  sync: { force: false }, // 不强制同步模型，保留数据
+  sync: { force: false, alter: true }, // 不强制同步模型，但允许修改表结构
 } as SequelizeOptions);

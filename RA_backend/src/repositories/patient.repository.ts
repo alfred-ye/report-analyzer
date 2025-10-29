@@ -29,9 +29,8 @@ export class PatientRepository {
     // 构建查询条件
     const whereCondition: {
       userId: number;
-      deletedAt: null;
       [Op.or]?: Array<{ [key: string]: { [Op.like]: string } }>;
-    } = { userId, deletedAt: null };
+    } = { userId };
 
     if (search) {
       whereCondition[Op.or] = [
@@ -47,6 +46,7 @@ export class PatientRepository {
       limit: pageSize,
       offset,
       order: [['createdAt', 'DESC']],
+      paranoid: true,
     });
 
     return {
@@ -66,8 +66,8 @@ export class PatientRepository {
       where: {
         id: patientId,
         userId,
-        deletedAt: null,
       },
+      paranoid: true,
     });
   }
 
@@ -85,8 +85,8 @@ export class PatientRepository {
       where: {
         medicalRecordNumber,
         userId,
-        deletedAt: null,
       },
+      paranoid: true,
     });
   }
 
@@ -148,8 +148,8 @@ export class PatientRepository {
     return await Patient.count({
       where: {
         userId,
-        deletedAt: null,
       },
+      paranoid: true,
     });
   }
 }

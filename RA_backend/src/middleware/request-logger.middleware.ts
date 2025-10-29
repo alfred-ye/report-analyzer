@@ -141,12 +141,25 @@ function formatRequestLog(ctx: Context, duration: number): string {
 function formatRequestParams(ctx: Context): string {
   const params = ctx.params || {};
   const query = ctx.query || {};
-  const body = ctx.request.body || {};
+  let body = ctx.request.body || {};
 
   // 获取请求头信息
   const headers = ctx.headers || {};
 
-  return `Params: ${JSON.stringify(params)} | Query: ${JSON.stringify(query)} | Body: ${JSON.stringify(body)} | Headers: ${JSON.stringify(headers)}`;
+  // 安全地序列化请求体，避免JSON解析错误
+  try {
+    if (body && typeof body === 'object') {
+      body = JSON.stringify(body);
+    } else if (body === undefined || body === null) {
+      body = '{}';
+    } else {
+      body = String(body);
+    }
+  } catch (error) {
+    body = `[Error serializing body: ${error instanceof Error ? error.message : String(error)}]`;
+  }
+
+  return `Params: ${JSON.stringify(params)} | Query: ${JSON.stringify(query)} | Body: ${body} | Headers: ${JSON.stringify(headers)}`;
 }
 
 /**
@@ -171,15 +184,19 @@ function formatResponseData(ctx: Context): string {
     try {
       // 尝试序列化响应体，确保使用UTF-8编码
       responseBody = JSON.stringify(responseBody, null, 0);
-    } catch {
-      // 如果序列化失败，记录类型信息
-      responseBody = `[Non-serializable response body of type: ${typeof ctx.body}]`;
+    } catch (error) {
+      // 如果序列化失败，记录类型信息和错误原因
+      responseBody = `[Error serializing response: ${error instanceof Error ? error.message : String(error)}]`;
     }
   } else if (responseBody === undefined) {
     responseBody = '[No response body]';
   } else if (typeof responseBody !== 'string') {
     // 确保其他类型的响应体转换为字符串
-    responseBody = String(responseBody);
+    try {
+      responseBody = String(responseBody);
+    } catch (error) {
+      responseBody = `[Error converting response to string: ${error instanceof Error ? error.message : String(error)}]`;
+    }
   }
 
   const status = ctx.status;

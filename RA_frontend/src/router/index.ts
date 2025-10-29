@@ -33,8 +33,14 @@ export const constantRoutes: RouteRecordRaw[] = [
       {
         path: '/patients',
         name: 'PatientManagement',
-        component: () => import('../views/patient-management/index.vue'),
+        component: () => import('../views/patient-management/PatientList.vue'),
         meta: { title: '患者管理' },
+      },
+      {
+        path: '/patients/:id',
+        name: 'PatientDetail',
+        component: () => import('../views/patient-management/PatientDetail.vue'),
+        meta: { title: '患者详情' },
       },
       {
         path: '/reports',
@@ -68,8 +74,9 @@ router.beforeEach(async (to, _from, next) => {
   if (userStore.token && !userStore.user) {
     try {
       await userStore.fetchUserInfo();
-    } catch (error) {
-      // 获取用户信息失败，清除token并重定向到登录页
+    } catch (err) {
+      // 获取用户信息失败，清除状态并重定向到登录页
+      console.error('获取用户信息失败:', err);
       userStore.logout();
       next('/login');
       return;

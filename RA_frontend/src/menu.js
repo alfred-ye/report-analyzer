@@ -1,6 +1,5 @@
 import {
   DashboardOutlined,
-  UserOutlined,
   TeamOutlined,
   FileTextOutlined,
 } from '@ant-design/icons-vue';

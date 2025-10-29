@@ -47,6 +47,11 @@ import { UserOutlined, LockOutlined } from '@ant-design/icons-vue';
 import { useUserStore } from '@/stores';
 import { getPasswordConfig } from '@/config';
 
+// 定义组件名称
+defineOptions({
+  name: 'LoginPage',
+});
+
 const router = useRouter();
 const userStore = useUserStore();
 const loginFormRef = ref();
@@ -87,7 +92,10 @@ const handleLogin = async () => {
     });
 
     message.success('登录成功');
-    router.push('/');
+    
+    // 获取重定向路径，默认为首页
+    const redirect = router.currentRoute.value.query.redirect as string;
+    router.push(redirect || '/');
   } catch (error: unknown) {
     console.error('登录失败:', error);
     message.error((error as Error).message || '登录失败，请稍后重试');
