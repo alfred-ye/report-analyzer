@@ -1,8 +1,8 @@
 # 前端开发流程文档
 
-> 文档版本号：v0.0.2
+> 文档版本号：v0.0.3
 > 
-> 更新日期：2025-11-19
+> 更新日期：2025-11-18
 
 ## 1. 项目概述
 
@@ -295,36 +295,90 @@ const isuserenticated = ref<boolean>(!!token.value);
 
 **输出**: 患者列表页面、患者详情页面、患者编辑表单
 
-**功能点**: 
-- **FE-020-01**: 患者列表展示（3×3 宫格形式）
-- **FE-020-02**: 患者信息新增
-- **FE-020-03**: 患者信息编辑
-- **FE-020-04**: 患者信息删除（软删除）
-- **FE-020-05**: 患者搜索和分页
+**状态**: 🔄 进行中
 
-**数据结构**: 
+**当前进度**:
+- [x] 患者管理基础页面结构搭建 (src/views/patient-management/index.vue)
+- [x] 患者列表页面组件开发 (src/views/patient-management/PatientList.vue)
+- [x] 患者表单模态框组件 (src/views/patient-management/PatientFormModal.vue)
+- [x] 患者详情页面组件 (src/views/patient-management/PatientDetail.vue)
+- [x] 患者 API 服务实现 (src/api/patientService.ts)
+- [x] 患者类型定义 (src/api/patientTypes.ts)
+- [x] 患者状态管理 (src/store/patientStore.ts)
+- [ ] 患者列表页面完善（添加搜索、分页、3×3宫格展示）
+- [ ] 患者表单验证和提交逻辑完善
+- [ ] 患者编辑和删除功能实现
+- [ ] 患者与用户关联逻辑完善
+
+**功能点**:
+- [x] **FE-020-01**: 患者管理页面基础结构
+- [x] **FE-020-02**: 患者列表展示组件
+- [x] **FE-020-03**: 患者表单模态框组件
+- [x] **FE-020-04**: 患者详情页面组件
+- [x] **FE-020-05**: 患者 API 服务封装
+- [x] **FE-020-06**: 患者状态管理
+- [ ] **FE-020-07**: 患者信息新增功能
+- [ ] **FE-020-08**: 患者信息编辑功能
+- [ ] **FE-020-09**: 患者信息删除（软删除）功能
+- [ ] **FE-020-10**: 患者搜索和分页功能
+- [ ] **FE-020-11**: 患者列表3×3宫格形式展示
+
+**数据结构**:
 ```typescript
 // 患者信息
 export interface Patient {
   id: number;
+  userId: number;
   name: string;
   medicalRecordNumber: string;
   primaryIssue?: string;
   createdAt: string;
+  updatedAt?: string;
   isDeleted: boolean;
   deletedAt?: string;
 }
+
+// 患者表单数据
+export interface PatientFormData {
+  name: string;
+  medicalRecordNumber: string;
+  primaryIssue?: string;
+}
+
+// 患者 API 响应
+export interface PatientResponse {
+  data: Patient[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
 ```
 
-**API 接口**: 
-- GET /api/patients: 获取患者列表
-- POST /api/patients: 创建新患者
-- PUT /api/patients/:id: 更新患者信息
-- DELETE /api/patients/:id: 删除患者（软删除）
+**API 接口**:
+- [x] GET /api/patients: 获取患者列表
+- [x] POST /api/patients: 创建新患者
+- [x] PUT /api/patients/:id: 更新患者信息
+- [x] DELETE /api/patients/:id: 删除患者（软删除）
+- [x] GET /api/patients/:id: 获取患者详情
 
-**UI/交互**: 
-- 患者列表：宫格展示、分页控件、搜索框
-- 患者编辑：模态框表单、表单验证、确认对话框
+**组件结构**:
+- `patient-management/index.vue`: 患者管理主页面（当前为占位页面）
+- `patient-management/PatientList.vue`: 患者列表页面
+- `patient-management/PatientFormModal.vue`: 患者表单模态框
+- `patient-management/PatientDetail.vue`: 患者详情页面
+
+**状态管理**:
+- `patientStore.ts`: 使用 Pinia 管理患者相关状态
+  - `patients`: 患者列表数据
+  - `currentPatient`: 当前选中的患者
+  - `loading`: 加载状态
+  - `total`: 数据总数
+
+**待完善功能**:
+1. 患者列表页面需要实现搜索、分页和3×3宫格展示
+2. 患者表单需要添加完整的验证规则
+3. 患者编辑和删除功能需要与后端 API 对接
+4. 患者详情页面需要展示完整的患者信息和关联报告
 
 ### 5.3 模板管理模块
 
@@ -400,16 +454,27 @@ export interface TemplateField {
 
 **输出**: 报告列表页面、报告创建/编辑页面、报告详情页面
 
-**功能点**: 
-- **FE-040-01**: 报告列表展示和搜索
-- **FE-040-02**: 手动填写报告（基于预定义表单模板的动态表单）
-- **FE-040-03**: 报告信息编辑
-- **FE-040-04**: 报告删除（软删除）
+**状态**: ⏳ 未开始
 
-**二期功能**: 
-- **FE-040-10**: 报告上传与解析（PDF 格式）
-- **FE-040-11**: 定时任务下载报告配置
-- **FE-040-12**: 本地批量解析配置
+**当前进度**:
+- [x] 报告管理基础页面结构搭建 (src/views/report-management/index.vue)
+- [ ] 报告列表页面组件开发
+- [ ] 报告创建/编辑表单组件开发
+- [ ] 报告详情页面组件开发
+- [ ] 报告 API 服务实现
+- [ ] 报告类型定义
+- [ ] 报告状态管理
+
+**功能点**:
+- [ ] **FE-040-01**: 报告列表展示和搜索
+- [ ] **FE-040-02**: 手动填写报告（基于预定义表单模板的动态表单）
+- [ ] **FE-040-03**: 报告信息编辑
+- [ ] **FE-040-04**: 报告删除（软删除）
+
+**二期功能**:
+- [ ] **FE-040-10**: 报告上传与解析（PDF 格式）
+- [ ] **FE-040-11**: 定时任务下载报告配置
+- [ ] **FE-040-12**: 本地批量解析配置
 
 **数据结构**: 
 ```typescript

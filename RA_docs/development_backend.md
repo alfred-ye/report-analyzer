@@ -1,8 +1,8 @@
 # 后端开发流程文档
 
-> 文档版本号：v0.0.2
-> 
-> 更新日期：2025-10-19
+> 文档版本号：v0.0.3
+>
+> 更新日期：2025-11-18
 
 ## 1. 项目概述
 
@@ -105,7 +105,19 @@
 
 **状态**: ✅ 已完成
 
-**功能点**: 
+**当前进度**:
+- [x] 用户实体模型定义 (src/models/entities/user.entity.ts)
+- [x] 用户 DTO 定义 (src/models/dtos/user.dto.ts)
+- [x] 用户数据访问层 (src/repositories/user.repository.ts)
+- [x] 用户业务服务层 (src/services/user.service.ts)
+- [x] 用户控制器层 (src/controllers/user.controller.ts)
+- [x] 用户路由配置 (src/routes/user.routes.ts)
+- [x] JWT 工具函数实现 (src/utils/jwt.utils.ts)
+- [x] 时区工具函数 (src/utils/timezone.utils.ts)
+- [x] 认证中间件 (src/middleware/auth.middleware.ts)
+- [x] CSRF 中间件 (src/middleware/csrf.middleware.ts)
+
+**功能点**:
 - [x] **BE-010-01**: 用户注册（包含密码加盐哈希存储）
 - [x] **BE-010-02**: 用户登录（返回 JWT Token）
 - [x] **BE-010-03**: 密码复杂度验证（至少包含小写英文、大写英文、数字、特殊字符中的三种）
@@ -186,12 +198,28 @@ export class User extends Model<User> {
 
 **状态**: ✅ 已完成
 
-**功能点**: 
+**当前进度**:
+- [x] 患者实体模型定义 (src/models/entities/patient.entity.ts)
+- [x] 患者 DTO 定义 (src/models/dtos/patient.dto.ts)
+- [x] 患者数据访问层 (src/repositories/patient.repository.ts)
+- [x] 患者业务服务层 (src/services/patient.service.ts)
+- [x] 患者控制器层 (src/controllers/patient.controller.ts)
+- [x] 患者路由配置 (src/routes/patient.routes.ts)
+- [x] 患者与用户关联模型实现
+
+**功能点**:
 - [x] **BE-020-01**: 患者信息新增
 - [x] **BE-020-02**: 患者信息查询（分页、搜索）
 - [x] **BE-020-03**: 患者信息更新
 - [x] **BE-020-04**: 患者信息软删除
 - [x] **BE-020-05**: 用户与患者的关联管理
+
+**实现架构**:
+- **模型层**: 使用 Sequelize ORM 定义患者实体，支持软删除和用户关联
+- **数据访问层**: 实现患者数据的 CRUD 操作和查询逻辑
+- **服务层**: 处理患者业务逻辑，包括数据验证、权限控制
+- **控制器层**: 处理 HTTP 请求和响应，参数验证
+- **路由层**: 配置 RESTful API 路由，集成认证和 CSRF 防护
 
 **数据模型**: 
 ```typescript
