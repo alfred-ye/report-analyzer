@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { message, Modal } from 'ant-design-vue';
 import { ArrowLeftOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons-vue';
@@ -88,7 +88,14 @@ const patientStore = usePatientStore();
 const editModalVisible = ref(false);
 
 // 计算属性
-const { currentPatient, loading } = patientStore;
+const loading = computed(() => patientStore.loading);
+const currentPatient = computed(() => {
+  // 确保当前患者ID与路由参数一致
+  if (patientStore.currentPatient && patientStore.currentPatient.id === patientId.value) {
+    return patientStore.currentPatient;
+  }
+  return null;
+});
 const patientId = computed(() => Number(route.params.id));
 
 // 方法
@@ -98,6 +105,9 @@ const fetchPatient = async () => {
     goBack();
     return;
   }
+
+  // 先清除当前患者数据，避免显示缓存数据
+  patientStore.clearCurrentPatient();
 
   try {
     await patientStore.fetchPatient(patientId.value);
@@ -149,6 +159,18 @@ const handleDelete = async () => {
     message.error('删除患者失败');
   }
 };
+
+// 监听路由参数变化
+watch(
+  () => route.params.id,
+  (newId, oldId) => {
+    // 如果ID发生变化，重新获取数据
+    if (newId && newId !== oldId) {
+      fetchPatient();
+    }
+  },
+  { immediate: false }
+);
 
 // 生命周期
 onMounted(() => {

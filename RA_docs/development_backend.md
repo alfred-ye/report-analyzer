@@ -1,6 +1,6 @@
 # 后端开发流程文档
 
-> 文档版本号：v0.0.3
+> 文档版本号：v0.0.4
 >
 > 更新日期：2025-11-18
 
@@ -301,14 +301,29 @@ export class UserPatient extends Model<UserPatient> {
 
 **输出**: 模板管理 API、模板服务
 
-**状态**: ⏳ 未开始
+**状态**: 🔄 进行中
 
-**功能点**: 
+**当前进度**:
+- [ ] 医院实体模型设计 (src/models/entities/hospital.entity.ts)
+- [ ] 报告模板实体模型设计 (src/models/entities/reportTemplate.entity.ts)
+- [ ] 模板字段实体模型设计 (src/models/entities/templateField.entity.ts)
+- [ ] 模板 DTO 定义 (src/models/dts/template.dto.ts)
+- [ ] 模板数据访问层 (src/repositories/template.repository.ts)
+- [ ] 模板业务服务层 (src/services/template.service.ts)
+- [ ] 模板控制器层 (src/controllers/template.controller.ts)
+- [ ] 模板路由配置 (src/routes/template.routes.ts)
+
+**功能点**:
 - [ ] **BE-030-01**: 模板的增删改查
 - [ ] **BE-030-02**: 模板字段的管理
 - [ ] **BE-030-03**: 模板的导入导出（JSON 格式）
 - [ ] **BE-030-04**: 通用模板支持
 - [ ] **BE-030-05**: 医院与模板的关联管理
+
+**开发计划**:
+1. **第一阶段**: 数据模型设计和基础CRUD
+2. **第二阶段**: 高级功能（导入导出、通用模板）
+3. **第三阶段**: 检验项目列表特殊处理
 
 **数据模型**: 
 ```typescript
