@@ -46,11 +46,11 @@ let isRefreshing = false;
 // 存储等待刷新的请求
 let failedQueue: Array<{
   resolve: (token: string) => void;
-  reject: (error: any) => void;
+  reject: (error: unknown) => void;
 }> = [];
 
 // 处理等待队列
-const processQueue = (error: any, token: string | null = null) => {
+const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue.forEach(({ resolve, reject }) => {
     if (error) {
       reject(error);
@@ -58,7 +58,7 @@ const processQueue = (error: any, token: string | null = null) => {
       resolve(token!);
     }
   });
-  
+
   failedQueue = [];
 };
 
@@ -68,10 +68,10 @@ const refreshToken = async (): Promise<string> => {
     // 使用refreshClient发送刷新请求，不需要认证头
     const response = await refreshClient.post('/user/refresh-token');
     const newToken = response.data.data.accessToken;
-    
+
     // 更新localStorage中的token
     localStorage.setItem('token', newToken);
-    
+
     return newToken;
   } catch (error) {
     // 刷新失败，清除token并抛出错误
@@ -112,46 +112,56 @@ apiClient.interceptors.response.use(
   },
   async (error) => {
     const originalRequest = error.config;
-    
-    // 如果是401错误且不是刷新token的请求，尝试刷新token
-    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url.includes('/refresh-token')) {
+
+    // 如果是401错误且不是刷新token的请求和登录请求，尝试刷新token
+    // 登录请求的401是正常的认证失败，不应该触发token刷新
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes('/refresh-token') &&
+      !originalRequest.url?.includes('/login')
+    ) {
       if (isRefreshing) {
         // 如果正在刷新token，将请求加入等待队列
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
-        }).then((token) => {
-          originalRequest.headers.Authorization = `Bearer ${token}`;
-          return apiClient(originalRequest);
-        }).catch((err) => {
-          return Promise.reject(err);
-        });
+        })
+          .then((token) => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return apiClient(originalRequest);
+          })
+          .catch((err) => {
+            return Promise.reject(err);
+          });
       }
-      
+
       originalRequest._retry = true;
       isRefreshing = true;
-      
+
       try {
         const newToken = await refreshToken();
         processQueue(null, newToken);
-        
+
         // 重新发送原始请求
         originalRequest.headers.Authorization = `Bearer ${newToken}`;
         return apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        
-        // 刷新token失败，跳转到登录页
+
+        // 刷新token失败，清除token但不要直接跳转，让store处理
         localStorage.removeItem('token');
-        window.location.href = '/login';
-        
+
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
       }
     }
-    
+
     return Promise.reject(error.response?.data || error.message);
   },
 );
+
+// 导出refreshClient供userStore使用
+export { refreshClient };
 
 export default apiClient;

@@ -92,7 +92,7 @@ const handleLogin = async () => {
     });
 
     message.success('登录成功');
-    
+
     // 获取重定向路径，默认为首页
     const redirect = router.currentRoute.value.query.redirect as string;
     router.push(redirect || '/');

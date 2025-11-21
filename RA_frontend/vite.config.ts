@@ -33,13 +33,16 @@ export default defineConfig(({ mode }) => {
           cookieDomainRewrite: {
             '*': '',
           },
-          onProxyReq: (proxyReq: any, req: any) => {
+          onProxyReq: (
+            proxyReq: { setHeader: (name: string, value: string) => void },
+            req: { headers: { cookie?: string } },
+          ) => {
             // 确保cookie被正确转发
             if (req.headers.cookie) {
               proxyReq.setHeader('cookie', req.headers.cookie);
             }
           },
-          onProxyRes: (proxyRes: any) => {
+          onProxyRes: (proxyRes: { headers: { 'set-cookie'?: string[] } }) => {
             // 确保响应中的cookie被正确设置
             if (proxyRes.headers['set-cookie']) {
               proxyRes.headers['set-cookie'] = proxyRes.headers['set-cookie'].map(

@@ -136,11 +136,11 @@ const handleEditCancel = () => {
 };
 
 const confirmDelete = () => {
-  if (!currentPatient) return;
+  if (!currentPatient.value) return;
 
   Modal.confirm({
     title: '确认删除',
-    content: `确定要删除患者 "${currentPatient.name}" 吗？此操作不可恢复。`,
+    content: `确定要删除患者 "${currentPatient.value.name}" 吗？此操作不可恢复。`,
     okText: '确定',
     cancelText: '取消',
     onOk: handleDelete,
@@ -148,10 +148,10 @@ const confirmDelete = () => {
 };
 
 const handleDelete = async () => {
-  if (!currentPatient) return;
+  if (!currentPatient.value) return;
 
   try {
-    await patientStore.removePatient(currentPatient.id);
+    await patientStore.removePatient(currentPatient.value.id);
     message.success('删除患者成功');
     goBack();
   } catch (error) {
@@ -169,7 +169,7 @@ watch(
       fetchPatient();
     }
   },
-  { immediate: false }
+  { immediate: false },
 );
 
 // 生命周期

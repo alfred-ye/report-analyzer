@@ -43,10 +43,28 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: { title: '患者详情' },
       },
       {
+        path: '/hospitals',
+        name: 'HospitalManagement',
+        component: () => import('../views/hospital-management/index.vue'),
+        meta: { title: '医院管理' },
+      },
+      {
         path: '/reports',
         name: 'ReportManagement',
         component: () => import('../views/report-management/index.vue'),
         meta: { title: '报告管理' },
+      },
+      {
+        path: '/templates',
+        name: 'TemplateManagement',
+        component: () => import('../views/template-management/index.vue'),
+        meta: { title: '模板管理' },
+      },
+      {
+        path: '/templates/:id',
+        name: 'TemplateDetail',
+        component: () => import('../views/template-management/TemplateDetail.vue'),
+        meta: { title: '模板详情' },
       },
     ],
   },

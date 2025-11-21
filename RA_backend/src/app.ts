@@ -5,7 +5,9 @@ import session from 'koa-session';
 import { sequelize } from './config/database.config';
 import userRouter from './routes/user.routes';
 import patientRouter from './routes/patient.routes';
-import { errorHandler } from './middleware/error-handler.middleware';
+import hospitalRouter from './routes/hospital.routes';
+import templateRouter from './routes/template.routes';
+import { errorHandler } from './middleware/errorHandler';
 import { csrfTokenMiddleware } from './middleware/csrf.middleware';
 import { requestLogger } from './middleware/request-logger.middleware';
 
@@ -32,10 +34,18 @@ app.use(async (ctx, next) => {
 app.use(
   cors({
     credentials: true, // 允许携带 Cookie
-    origin:
-      process.env.NODE_ENV === 'production'
-        ? process.env.FRONTEND_URL || 'https://your-domain.com'
-        : 'http://localhost:3001', // 前端开发地址
+    origin: (ctx) => {
+      const allowedOrigins = [
+        'http://localhost:3001',
+        'http://localhost:5173',
+        'http://localhost:5174'
+      ];
+      const requestOrigin = ctx.get('Origin');
+      if (process.env.NODE_ENV === 'production') {
+        return process.env.FRONTEND_URL || 'https://your-domain.com';
+      }
+      return allowedOrigins.includes(requestOrigin) ? requestOrigin : allowedOrigins[0];
+    },
   }),
 );
 app.use(bodyParser());
@@ -62,6 +72,10 @@ app.use(userRouter.routes());
 app.use(userRouter.allowedMethods());
 app.use(patientRouter.routes());
 app.use(patientRouter.allowedMethods());
+app.use(hospitalRouter.routes());
+app.use(hospitalRouter.allowedMethods());
+app.use(templateRouter.routes());
+app.use(templateRouter.allowedMethods());
 
 // 数据库连接测试
 sequelize
@@ -75,7 +89,7 @@ sequelize
 
 // 同步数据库模型
 sequelize
-  .sync()
+  .sync({ force: true })
   .then(() => {
     console.log('数据库模型同步成功');
   })
