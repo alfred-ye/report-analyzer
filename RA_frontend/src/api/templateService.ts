@@ -15,7 +15,12 @@ import type {
 // 医院管理相关 API
 export const getHospitals = async (): Promise<HospitalListResponse> => {
   const response = await api.get('/hospitals');
-  return response; // response 已经是响应拦截器处理过的 response.data
+  return {
+    data: response.data || response || [],
+    total: response.total || 0,
+    page: response.page || 1,
+    pageSize: response.pageSize || 10,
+  };
 };
 
 export const getHospitalById = async (id: number): Promise<Hospital> => {
@@ -44,10 +49,10 @@ export const deleteHospital = async (id: number): Promise<void> => {
 export const getTemplates = async (params?: GetTemplatesRequest): Promise<TemplateListResponse> => {
   const response = await api.get('/templates', { params });
   return {
-    data: response.data,
-    total: response.total,
-    page: response.page,
-    pageSize: response.pageSize,
+    data: response.data || response || [],
+    total: response.total || 0,
+    page: response.page || 1,
+    pageSize: response.pageSize || 10,
   };
 };
 
@@ -64,7 +69,10 @@ export const createTemplate = async (
     ...templateData,
     templateFields: templateData.templateFields.map((field) => ({
       ...field,
-      formOptions: field.formOptions && field.formOptions.length > 0 ? JSON.stringify(field.formOptions) : null,
+      formOptions:
+        field.formOptions && field.formOptions.length > 0
+          ? JSON.stringify(field.formOptions)
+          : null,
       conditionRule:
         field.conditionRule && field.conditionRule.length > 0
           ? JSON.stringify(field.conditionRule)
@@ -85,7 +93,10 @@ export const updateTemplate = async (
     ...templateData,
     templateFields: templateData.templateFields?.map((field) => ({
       ...field,
-      formOptions: field.formOptions && field.formOptions.length > 0 ? JSON.stringify(field.formOptions) : null,
+      formOptions:
+        field.formOptions && field.formOptions.length > 0
+          ? JSON.stringify(field.formOptions)
+          : null,
       conditionRule:
         field.conditionRule && field.conditionRule.length > 0
           ? JSON.stringify(field.conditionRule)

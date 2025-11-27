@@ -148,12 +148,7 @@
               class="preview-container"
             />
           </a-tab-pane>
-          <a-tab-pane key="settings" tab="设置">
-            <div class="settings-container">
-              <a-empty description="暂无全局设置" />
-            </div>
-          </a-tab-pane>
-        </a-tabs>
+          </a-tabs>
       </div>
     </div>
 
@@ -376,9 +371,7 @@ const handleDeleteField = (index: number) => {
   if (!field) return;
 
   // 在完整的 templateFields 数组中找到对应的字段并删除
-  const actualIndex = formData.templateFields.findIndex(
-    (f) => f.fieldName === field.fieldName
-  );
+  const actualIndex = formData.templateFields.findIndex((f) => f.fieldName === field.fieldName);
 
   if (actualIndex !== -1) {
     formData.templateFields.splice(actualIndex, 1);
@@ -405,9 +398,7 @@ const handleEditField = (index: number) => {
   if (!field) return;
 
   // 在完整的 templateFields 数组中找到对应的字段
-  const actualIndex = formData.templateFields.findIndex(
-    (f) => f.fieldName === field.fieldName
-  );
+  const actualIndex = formData.templateFields.findIndex((f) => f.fieldName === field.fieldName);
 
   const actualField = actualIndex !== -1 ? formData.templateFields[actualIndex] : field;
 
@@ -420,9 +411,13 @@ const handleEditField = (index: number) => {
     sectionType: actualField.sectionType || 'body',
     placeholder: actualField.placeholder || '',
     helpText: actualField.helpText || '',
-    formOptions: Array.isArray(actualField.formOptions) ? JSON.parse(JSON.stringify(actualField.formOptions)) : [],
+    formOptions: Array.isArray(actualField.formOptions)
+      ? JSON.parse(JSON.stringify(actualField.formOptions))
+      : [],
     validationRule: actualField.validationRule || '',
-    conditionRule: Array.isArray(actualField.conditionRule) ? JSON.parse(JSON.stringify(actualField.conditionRule)) : [],
+    conditionRule: Array.isArray(actualField.conditionRule)
+      ? JSON.parse(JSON.stringify(actualField.conditionRule))
+      : [],
   };
   fieldEditModalVisible.value = true;
 };
@@ -507,7 +502,8 @@ const handleSubmit = async () => {
   } catch (error) {
     console.error('保存模板失败:', error);
     // 显示后端返回的错误信息
-    const errorMessage = (error as any)?.response?.data?.message || (error as Error).message || '保存模板失败';
+    const errorMessage =
+      (error as any)?.response?.data?.message || (error as Error).message || '保存模板失败';
     message.error(errorMessage);
   } finally {
     loading.value = false;
@@ -619,10 +615,4 @@ const handleCancel = () => {
   overflow: auto;
 }
 
-.settings-container {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 </style>

@@ -190,6 +190,12 @@ export interface TemplateExportData {
   templateFields: TemplateFieldFormData[];
 }
 
+// 批量导入数据类型
+export interface BatchTemplateImportData {
+  batch: true;
+  templates: TemplateExportData[];
+}
+
 // 模板设计器相关类型
 export interface DragItem {
   id: string;

@@ -21,7 +21,8 @@
       "Bash(.kill-port-3000.ps1.lnk)",
       "Bash(npx kill-port:*)",
       "Bash(npm run dev:nodemon:*)",
-      "Bash(npx ts-node:*)"
+      "Bash(npx ts-node:*)",
+      "Bash(git add:*)"
     ],
     "deny": [],
     "ask": []

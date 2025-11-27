@@ -92,67 +92,38 @@
 
           <!-- 表单预览 -->
           <div v-if="activeTab === 'preview'" class="preview-section">
-            <TemplatePreview
-              :fields="templateFields.map(convertField)"
-              :readonly="true"
-            />
+            <TemplatePreview :fields="templateFields.map(convertField)" :readonly="true" />
           </div>
 
           <!-- 字段结构 -->
           <div v-else class="structure-section">
             <a-collapse v-model:activeKey="activeSectionKeys">
               <a-collapse-panel key="header" header="页眉字段">
-                <FieldList :fields="headerFields.map(convertField)" @edit="handleEditField" readonly />
+                <FieldList
+                  :fields="headerFields.map(convertField)"
+                  @edit="handleEditField"
+                  readonly
+                />
               </a-collapse-panel>
               <a-collapse-panel key="body" header="表主体字段">
-                <FieldList :fields="bodyFields.map(convertField)" @edit="handleEditField" readonly />
+                <FieldList
+                  :fields="bodyFields.map(convertField)"
+                  @edit="handleEditField"
+                  readonly
+                />
               </a-collapse-panel>
               <a-collapse-panel key="footer" header="页脚字段">
-                <FieldList :fields="footerFields.map(convertField)" @edit="handleEditField" readonly />
+                <FieldList
+                  :fields="footerFields.map(convertField)"
+                  @edit="handleEditField"
+                  readonly
+                />
               </a-collapse-panel>
             </a-collapse>
           </div>
         </a-card>
 
-        <!-- 使用统计 -->
-        <a-card title="使用统计" class="stats-card">
-          <a-row :gutter="16">
-            <a-col :span="6">
-              <a-statistic title="创建的报告数" :value="0">
-                <template #prefix>
-                  <FileTextOutlined />
-                </template>
-              </a-statistic>
-            </a-col>
-            <a-col :span="6">
-              <a-statistic title="最近使用时间" :value="'--'">
-                <template #prefix>
-                  <ClockCircleOutlined />
-                </template>
-              </a-statistic>
-            </a-col>
-            <a-col :span="6">
-              <a-statistic title="使用频率" :value="0" suffix="次/月">
-                <template #prefix>
-                  <BarChartOutlined />
-                </template>
-              </a-statistic>
-            </a-col>
-            <a-col :span="6">
-              <a-statistic
-                title="评分"
-                :value="0"
-                :precision="1"
-                suffix="/5.0"
-              >
-                <template #prefix>
-                  <StarOutlined />
-                </template>
-              </a-statistic>
-            </a-col>
-          </a-row>
-        </a-card>
-      </div>
+        </div>
 
       <a-empty v-else-if="!templateStore.loading" description="模板不存在或已被删除" />
     </a-spin>
@@ -245,8 +216,16 @@ const fetchTemplate = async () => {
 const convertField = (field: any): TemplateFieldFormData => {
   return {
     ...field,
-    formOptions: field.formOptions ? (typeof field.formOptions === 'string' ? JSON.parse(field.formOptions) : field.formOptions) : [],
-    conditionRule: field.conditionRule ? (typeof field.conditionRule === 'string' ? JSON.parse(field.conditionRule) : field.conditionRule) : [],
+    formOptions: field.formOptions
+      ? typeof field.formOptions === 'string'
+        ? JSON.parse(field.formOptions)
+        : field.formOptions
+      : [],
+    conditionRule: field.conditionRule
+      ? typeof field.conditionRule === 'string'
+        ? JSON.parse(field.conditionRule)
+        : field.conditionRule
+      : [],
   };
 };
 
@@ -299,11 +278,12 @@ const toggleTemplateStatus = async () => {
     await templateStore.editTemplate(templateStore.currentTemplate.id, {
       ...templateStore.currentTemplate,
       isActive,
-      templateFields: templateStore.currentTemplate.templateFields?.map((field: any) => ({
-        ...field,
-        formOptions: field.formOptions ? JSON.parse(field.formOptions) : undefined,
-        conditionRule: field.conditionRule ? JSON.parse(field.conditionRule) : undefined,
-      })) || [],
+      templateFields:
+        templateStore.currentTemplate.templateFields?.map((field: any) => ({
+          ...field,
+          formOptions: field.formOptions ? JSON.parse(field.formOptions) : undefined,
+          conditionRule: field.conditionRule ? JSON.parse(field.conditionRule) : undefined,
+        })) || [],
     });
     message.success(`模板已${isActive ? '启用' : '禁用'}`);
     fetchTemplate();
@@ -381,9 +361,6 @@ onMounted(() => {
 
 .info-card,
 .fields-card,
-.stats-card {
-  margin-bottom: 24px;
-}
 
 .empty-text {
   color: rgba(0, 0, 0, 0.25);

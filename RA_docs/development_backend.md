@@ -301,24 +301,24 @@ export class UserPatient extends Model<UserPatient> {
 
 **输出**: 模板管理 API、模板服务
 
-**状态**: 🔄 进行中
+**状态**: ✅ 已完成
 
 **当前进度**:
-- [ ] 医院实体模型设计 (src/models/entities/hospital.entity.ts)
-- [ ] 报告模板实体模型设计 (src/models/entities/reportTemplate.entity.ts)
-- [ ] 模板字段实体模型设计 (src/models/entities/templateField.entity.ts)
-- [ ] 模板 DTO 定义 (src/models/dts/template.dto.ts)
-- [ ] 模板数据访问层 (src/repositories/template.repository.ts)
-- [ ] 模板业务服务层 (src/services/template.service.ts)
-- [ ] 模板控制器层 (src/controllers/template.controller.ts)
-- [ ] 模板路由配置 (src/routes/template.routes.ts)
+- [x] 医院实体模型设计 (src/models/entities/hospital.entity.ts)
+- [x] 报告模板实体模型设计 (src/models/entities/reportTemplate.entity.ts)
+- [x] 模板字段实体模型设计 (src/models/entities/templateField.entity.ts)
+- [x] 模板 DTO 定义 (src/models/dtos/template.dto.ts)
+- [x] 模板数据访问层 (src/repositories/template.repository.ts)
+- [x] 模板业务服务层 (src/services/template.service.ts)
+- [x] 模板控制器层 (src/controllers/template.controller.ts)
+- [x] 模板路由配置 (src/routes/template.routes.ts)
 
 **功能点**:
-- [ ] **BE-030-01**: 模板的增删改查
-- [ ] **BE-030-02**: 模板字段的管理
-- [ ] **BE-030-03**: 模板的导入导出（JSON 格式）
-- [ ] **BE-030-04**: 通用模板支持
-- [ ] **BE-030-05**: 医院与模板的关联管理
+- [x] **BE-030-01**: 模板的增删改查
+- [x] **BE-030-02**: 模板字段的管理
+- [x] **BE-030-03**: 模板的导入导出（JSON 格式）
+- [x] **BE-030-04**: 通用模板支持
+- [x] **BE-030-05**: 医院与模板的关联管理
 
 **开发计划**:
 1. **第一阶段**: 数据模型设计和基础CRUD
